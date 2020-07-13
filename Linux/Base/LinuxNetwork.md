@@ -9,10 +9,8 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Linux网络管理](#linux网络管理)
-    1. [Tips](#tips)
-        1. [查看端口占用情况](#查看端口占用情况)
     1. [DNS](#dns)
         1. [修改DNS](#修改dns)
     1. [Route](#route)
@@ -21,66 +19,48 @@ categories:
     1. [基础命令工具](#基础命令工具)
         1. [ping](#ping)
         1. [traceroute](#traceroute)
-        1. [curl](#curl)
+        1. [netstat](#netstat)
         1. [iproute2](#iproute2)
         1. [tcpdump](#tcpdump)
         1. [netcat](#netcat)
         1. [scp](#scp)
         1. [rsync](#rsync)
+        1. [curl](#curl)
         1. [wget](#wget)
-    1. [常用服务](#常用服务)
-        1. [邮件服务器postfix和devecot](#邮件服务器postfix和devecot)
-        1. [FTP](#ftp)
-            1. [基础](#基础)
-            1. [使用](#使用)
-            1. [手机和电脑之间传输管理文件](#手机和电脑之间传输管理文件)
-                1. [手机](#手机)
-                1. [电脑](#电脑)
-            1. [配置FTP服务器](#配置ftp服务器)
-        1. [Ssh](#ssh)
-        1. [telnet](#telnet)
-        1. [VPN](#vpn)
-            1. [shadowsocks](#shadowsocks)
-            1. [proxychains](#proxychains)
-        1. [防火墙](#防火墙)
-            1. [iptables](#iptables)
+1. [常用服务](#常用服务)
+    1. [邮件服务器postfix和devecot](#邮件服务器postfix和devecot)
+    1. [FTP](#ftp)
+        1. [使用](#使用)
+        1. [手机和电脑之间传输管理文件](#手机和电脑之间传输管理文件)
+            1. [手机](#手机)
+            1. [电脑](#电脑)
+        1. [配置FTP服务器](#配置ftp服务器)
+    1. [SSH](#ssh)
+    1. [Telnet](#telnet)
+    1. [Proxy](#proxy)
+    1. [VPN](#vpn)
+        1. [tun/tap](#tuntap)
+            1. [TUN TAP 区别](#tun-tap-区别)
+        1. [shadowsocks](#shadowsocks)
+        1. [proxychains](#proxychains)
+        1. [OpenVPN](#openvpn)
+    1. [防火墙](#防火墙)
+        1. [iptables](#iptables)
+    1. [远程桌面](#远程桌面)
+        1. [VNC](#vnc)
+        1. [Xrdp](#xrdp)
+    1. [Tips](#tips)
+        1. [查看进程占用的端口](#查看进程占用的端口)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-05-22 18:43_|
 ****************************************
 # Linux网络管理
-## Tips
-### 查看端口占用情况
-> netstat lsof fuser ps 都有一定效果 [ linux_performance ](./Linux/linux_performance.md)  
-
-> [参考博客: linux下常用命令查看端口占用](http://blog.csdn.net/ws379374000/article/details/74218530)
-
-_netstat工具_ 或者 更好用的 [iproute2](#3iproute2)
-
-- `lsof -i:端口号` 用于查看某一端口的占用情况，缺省端口号显示全部
-    - 或者 `cat /etc/services` 查看系统以及使用的端口
-
-- `netstat -tunlp | grep 端口号` 用于查看指定的端口号的进程情况
-    - `-t` (tcp) 仅显示tcp相关选项
-    - `-u` (udp)仅显示udp相关选项
-    - `-n` 拒绝显示别名，能显示数字的全部转化为数字
-    - `-l` 仅列出在Listen(监听)的服务状态
-    - `-p` 显示建立相关链接的程序名
-
-- 查询端口占用的pid 三种：
-    - `netstat -aonp |grep "^[a-z]\+[ ]\+0[ ]\+0[ ]\+[0-9\.]\+:80[ ]\+"|awk -F" "   {'print $0'}`
-    - `netstat -aonp |grep ":80[ ]\+"|awk -F" "   {'print $0'}`
-    - `sudo netstat -aonp |grep ":6379[ ]\+"|awk -F" "   {'print $0'}`
-    - `sudo kill -9 pid` 杀掉指定pid
-    - `ps aux` 查看当前执行中的程序
-
-- 似乎能看到更多 `netstat -tpanl | grep 127.0.0.1` 
-
 ## DNS
 > [Github: dns topic](https://github.com/topics/dns)
 
-- `nslookup ` 
+- `nslookup`  dnsutils
     - 强大的调试DNS工具
-    - nslookup - 8.8.8.8 进入循环模式， 方便调试 8.8.8.8 是Google开放的DNS 备选 8.8.4.4
+    - `nslookup - 8.8.8.8` 进入 REPL 方便调试, 8.8.8.8 是Google开放的DNS 备选 8.8.4.4
         - 结果解释：Non-authoritative answer: 表示这是从缓存得到的结果，不一定准确
         - Server：上连DNS服务器的IP， Address：`上连DNS的IP#端口` 通常是53
         - canonical name 即CNAME 别名
@@ -113,9 +93,10 @@ _netstat工具_ 或者 更好用的 [iproute2](#3iproute2)
 **********************
 
 ## Route
-> [参考博客: 路由表的建立算法和有关的刷新协议](https://blog.csdn.net/qq_34328833/article/details/60583183)
+> [参考: 路由表的建立算法和有关的刷新协议](https://blog.csdn.net/qq_34328833/article/details/60583183)
 
-******************
+************************
+
 ## IPv4和IPv6
 - IPv4 只有32bit IPv6 有128bit
 
@@ -152,40 +133,44 @@ _netstat工具_ 或者 更好用的 [iproute2](#3iproute2)
 > [prettyping](http://denilson.sa.nom.br/prettyping/)
 
 ### traceroute
-> [参考博客: traceroute/tracert--获取网络路由路径](https://www.cnblogs.com/embedded-linux/p/6937929.html)
+> 显示网络数据包传输到指定主机的路径信息，追踪数据传输路由状况
 
-1. Debian系查看路由路径 `traceroute -I stackoverflow.com`
+- `traceroute [选项] [远程主机名或IP地址] [数据包大小]`
+    - -i<网络接口>	:	使用指定的网络接口发送数据包
+    - -n	:	直接使用IP地址而不使用主机名
+    - -v	:	详细显示命令的执行过程
+    - -w<超时秒数>	:	设置等待远程主机回应的时间
+    - -x	:	开启或者关闭对数据包的正确性校验
+    - -s<来源IP>	:	设置本机主机发送数据包的IP地址
+    - -g<网关地址>	：	设置来源的路由网关，最多可设置8个
 
-### curl
-> [Official site](https://curl.haxx.se/)
+1. `traceroute -I stackoverflow.com` icmp 查看路由表
 
-1. 不输出，重定向到*黑洞设备*  ` curl -s -o /dev/null URL`
-1. 格式化返回的json数据：`curl xxxx|python -m json.tool `
-1. 使用基础认证 发送JSON数据 `curl -i -H "Content-Type:application/json" -u admin:secret -X POST --data '{"title":"1","content":"1"}' http://tomcat.kcp/email/content`
+### netstat 
+> 相关 [iproute2](#iproute2)
 
-```sh
-    # 如果没有认证则会收到如下结果
-$ curl -i -u admin:secret -X POST http://tomcat.kcp/email/content
-    HTTP/1.1 401 
-    Server: nginx/1.13.3
-    Date: Thu, 26 Jul 2018 12:17:18 GMT
-    Content-Length: 0
-    Connection: keep-alive
-    Set-Cookie: JSESSIONID=D863FC575140E9B1A0A2505410617487; Path=/; HttpOnly
-    X-Content-Type-Options: nosniff
-    X-XSS-Protection: 1; mode=block
-    Cache-Control: no-cache, no-store, max-age=0, must-revalidate
-    Pragma: no-cache
-    Expires: 0
-    X-Frame-Options: DENY
-    WWW-Authenticate: Basic realm="Realm"
-```
+- `netstat -tunlp | grep 端口号` 用于查看指定的端口号的进程情况
+- 参数
+    - `-p` 显示建立相关连接的程序名和PID **需要root**
+    - `-a` 显示本机所有连接和监听端口
+    - `-n` 以网络IP地址的形式显示当前建立的有效连接和端口
+    - `-r` 显示路由表信息
+    - `-s` 显示协议的统计信息。
+    - `-v` 显示当前的有效连接
+    - `-t` 显示所有的TCP协议连接情况
+    - `-u` 显示所有的UDP协议连接情况
+    - `-c<秒数>` 后面跟的秒数，表示每个几秒就刷新一次显示
+    - `-i` 显示自动配置接口的状态
+    - `-l` 仅显示连接状态为“LISTEN”的服务的网络状态
 
-- [curl cookie](https://curl.haxx.se/docs/http-cookies.html) | [curl使用Cookie](https://aiezu.com/article/linux_curl_http_cookie.html)
+- `netstat -an|awk '/tcp/ {print $6}'|sort|uniq -c| sort -hr` 查看 socket 状态和数量
 
-> [参考博客: curl返回常见错误码](http://www.cnblogs.com/wainiwann/p/3492939.html)
-- [56错误码](https://stackoverflow.com/questions/10285700/curl-error-recv-failure-connection-reset-by-peer-php-curl)
-> [参考博客: 使用cURL和用户名和密码？](http://www.cnblogs.com/seasonzone/p/7527218.html)
+- TIME_WAIT 由于等待 2ML 时间才能关闭socket， 频繁请求会导致大量该状态的 socket
+    - 会占用一个五元组：（协议，本地IP，本地端口，远程IP，远程端口）
+    - 对于 Web 服务器，协议是 TCP，本地 IP 通常也只有一个，本地端口默认的 80 或者 443。只剩下远程 IP 和远程端口可以变了。
+    - 如果远程 IP 是相同的话，就只有远程端口可以变了。这个只有几万个，所以当同一客户端向服务器建立了大量连接之后，会耗尽可用的五元组导致问题。
+
+************************
 
 ### iproute2
 > 代替 netstat 的强大工具
@@ -194,14 +179,36 @@ $ curl -i -u admin:secret -X POST http://tomcat.kcp/email/content
 | :-----       | :------  | :-------------- |
 | 地址和链路配置 | ifconfig | ip addr, ip link |
 |   路由表      |  route   |     ip route     |
-|  ARP表       |   arp     |     ip neigh     |
+|  ARP表       |   arp    |     ip neigh     |
 |  VLAN        | vconfig  |     ip link      |
 |   隧道       | iptunnel  |    ip tunnel     |
 |   组播       | ipmaddr   |     ip maddr     |
 |   统计       | netstat   |        ss        |
 
-_ss_
-> [参考博客: Linux网络状态工具ss命令使用详解](http://www.ttlsa.com/linux-command/ss-replace-netstat/)
+`net-tools 和 iproute 对应关系`
+
+|      作用           |               net-tools用法                |                iproute2用法
+| :----------        | :-------------------------------------- | :-------------------------------------- |
+|  展示本机所有网络接口 |                 ifconfig                 |             ip link
+| 开启/停止某个网络接口 |          ifconfig ech0 up/down           |           ip link set eth0 up/down
+| 给网络接口设置/删除IP | ipconfig eth0 10.0.0.0.1/24 / ifconfig eth0 0 |   ip addr add/del 10.0.0.1/24 dev eth0
+| 显示某个网络接口的IP  |              ifconfig eth0               |          ip addr show dev eth0
+|    显示路由表        |                 route -n                 |              ip route show
+|   添加删除默认网关    | route add/del default gw 192.168.1.2 eth0 | ip route add/del via 192.168.1.2 eth0 <br/> ip route replace default via 192.168.1.2 dev eth0
+|    添加ARP          |  arp -s 192.168.1.100 00:0c:29:c5:5a:ed  | ip neigh add 192.168.1.100 lladdr 00:0c:29:c5:5a:ed dev eth0
+|    删除ARP          |           arp -d 192.168.1.100           |   ip neigh del 192.168.1.100 dev eth0
+|   展示套接字状态      |                netstat -l                |                  ss -l
+
+- 默认网关： 如果主机找不到转发规则， 就把数据包发给默认的网关
+- 增加/删除一条路由规则 `ip route add/del 192.168.2.0/24 via 192.168.1.254`
+    - 当使用 VPN 时，建立新的虚拟网卡 tun， 可以手动设置路由让指定ip走虚拟网卡 从而访问到VPN内局域网地址(网络号和真实网卡一样，默认会把数据包转发至本地局域网)
+- 关闭 启用 `ifconfig name down/up`
+- 设置网卡 eno1 MAC 地址`ip link set eno1 address b4:xx:xx`
+
+************************
+_iproute-ss_
+
+> [参考: Linux网络状态工具ss命令使用详解](http://www.ttlsa.com/linux-command/ss-replace-netstat/)
 
 - 查看网络连接统计 `ss -s`
 - 查看打开的端口 `ss -l`
@@ -209,22 +216,7 @@ _ss_
 - 查看所有socket连接 `ss -a`
 - 隧道术： 网络协议的数据包被封装在另一种网络协议的数据包之中 `这是VPN的技术理论基础`
 
-`net-tools 和 iproute 对应关系`
-
-|      作用     |               net-tools用法                |                iproute2用法                |
-| :---------- | :-------------------------------------- | :-------------------------------------- |
-|  展示本机所有网络接口  |                 ifconfig                 |              ip link [show]              |
-| 开启/停止某个网络接口  |          ifconfig ech0 up/down           |           ip link up/down eth0           |
-| 给网络接口设置/删除IP | ipconfig eth0 10.0.0.0.1/24 / ifconfig eth0 0 |   ip addr add/del 10.0.0.1/24 dev eth0   |
-| 显示某个网络接口的IP  |              ifconfig eth0               |          ip addr show dev eth0           |
-|    显示路由表     |                 route -n                 |              ip route show               |
-|   添加删除默认网关   | route add/del default gw 192.168.1.2 eth0 | ip route default via 192.168.1.2 eth0 / ip route replace default via 192.168.1.2 dev eth0 |
-|    添加ARP     |  arp -s 192.168.1.100 00:0c:29:c5:5a:ed  | ip neigh add 192.168.1.100 lladdr 00:0c:29:c5:5a:ed dev eth0 |
-|    删除ARP     |           arp -d 192.168.1.100           |   ip neigh del 192.168.1.100 dev eth0    |
-|   展示套接字状态    |                netstat -l                |                  ss -l                   |
-
-- 默认网关： 如果主机找不到准发规则， 就把数据包发给默认的网关
-- 增加/删除一条路由规则 `ip route add/del 192.168.2.0/24 via 192.168.1.254`
+************************
 
 ### tcpdump
 - `tcpdump -i eth0 -nn -X 'port 53' -c 1` root用户才有运行权限
@@ -243,26 +235,26 @@ _ss_
 
 - 列出可以选择的抓包对象 `tcpdump -D`（USB设备也能抓？）
 
+************************
+
 ### netcat
 > sudo apt install netcat  
 
-- 开始监听端口 ： `nc -l 11044`
-    - 建立连接 `nc 127.0.0.1 11044` 任一方退出nc 就终止了连接
+- 监听端口 `nc -l 11044`
+    - 建立连接 `nc 127.0.0.1 11044` 任一方退出 netcat 就终止了该连接
 
-- 端口扫描 `nc -z -v -n -w 2 127.0.0.1 20-33`
-    - 扫描22-33端口，
+- 端口扫描 `nc -z -v -n -w 2 127.0.0.1 20-33` 扫描22-33端口
     - -z 一旦连接立马断开，不发送接收任何数据
     - -v 输出详细信息
-    - -n 直接使用IP地址，不适用域名服务器来查询其域名
+    - -n 直接使用IP地址，不使用域名服务器来查询其域名
     - -w 设置连接超时时间 s
     - -u 使用UDP 默认缺省则是TCP
 - 连接开放的端口 `nc -v host port`
 
-- 传输文件 （相同的还有 ftp scp）
-    - 服务端开启端口，准备好发送的文件 `nc -v -l 12345 < temp_out.md`
-    - 客户端接收文件：`nc -v -n host port > temp_in.md`
-    - 单次连接，传输完毕自动断开 服务端也可以是接收文件，将`< >`互换即可
-    - 没有进度提示,大文件也不支持
+- 传输文件 
+    - 服务端发送文件 `nc -v -l -p port < temp_out.md`
+    - 客户端接收文件 `nc -v -n host port > temp_in.md`
+    - *注意*  仅单次连接，传输完毕自动断开, 没有进度提示,大文件也不支持。也可以服务端接收文件客户端发，将 `< >` 互换即可
 
 - 传输文件夹 
     - 服务端 `tar -cvPf - /root/book/ | nc -l 12345`
@@ -312,21 +304,41 @@ _ss_
 - 只要rsync命令对本地有读权限，对远程有写权限，就能确保目录是一致的
 - rsync只能以登录远程的账号来创建文件，它不可能将文件的组信息，用户信息也一致，除非是root用户可以做到
 
-`【其他特别参数】`
+**【其他特别参数】**
 - `--delete` 如果本地没有该文件 远程就会删掉
     - `--delete-exclude `删除远程指定的文件
-    - ` --delete-after` 默认是先清理远程文件再同步，使用该选项就相反了先同步再删除需要删除文件
+    - `--delete-after` 默认是先清理远程文件再同步，使用该选项就相反了先同步再删除需要删除文件
+    - 例如 `mkdir blackdir && rsync -a --delete blackdir/ test/` 删除目录内大量小文件时相较rm速度更快
+
 - `--exclude` 排除掉某些文件不同步 可以使用多次
     - `--excule-from` 如果要排除的文件很多，可以将文件名放在一个文本文件里，然后使用该选项读取该文件
 - `--partial` 断点续传 可以简写-P
 - `--progress` 显示传输进度信息
 
+************************
+
+### curl
+> [Official site](https://curl.haxx.se/)
+
+1. 不输出，重定向到*黑洞设备*  ` curl -s -o /dev/null URL`
+1. 使用基础认证 发送JSON数据 `curl -i -H "Content-Type:application/json" -u admin:secret -X POST --data '{"title":"1","content":"1"}' http://tomcat.kcp/email/content`
+>  如果没有认证则会收到 401 返回码
+
+- 使用Cookie `curl -v --cookie "USER_TOKEN=Yes" http://127.0.0.1:5000/`
+- 使用代理  `-x, --proxy [protocol://]host[:port]`
+
+> [参考: curl返回常见错误码](http://www.cnblogs.com/wainiwann/p/3492939.html)
+- [56错误码](https://stackoverflow.com/questions/10285700/curl-error-recv-failure-connection-reset-by-peer-php-curl)
+> [参考: 使用cURL和用户名和密码？](http://www.cnblogs.com/seasonzone/p/7527218.html)
+
+************************
+
 ### wget
 > 特性和优势：支持 HTTP HTTPS FTP协议  
-> - 能够跟踪 HTML 和 XHTML 即可以下载整站，但是注意wget会不停的去下载HTML中的外链，无休无止  
-> - 遵守 robots.txt 标准的工具  
-> - 支持慢速网路和不稳定的下载，当下载失败就会不断重试，直到下载成功  
-> - 支持断点续传  
+>1. 能够跟踪 HTML 和 XHTML 即可以下载整站，但是注意wget会不停的去下载HTML中的外链，无休无止  
+>1. 遵守 robots.txt 标准的工具  
+>1. 支持慢速网路和不稳定的下载，当下载失败就会不断重试，直到下载成功  
+>1. 支持断点续传  
 
 - wget 配置文件 `/etc/wgetrc` `~/.wgetrc` 两个文件配置（区别是全局和当前用户）wget的默认行为
 
@@ -369,7 +381,7 @@ _ss_
         - 其效果 其实应该是 设置值的累加 (理解为重试次数似乎更好)
     
 > [wget cookie](http://blog.csdn.net/adream307/article/details/47379149)  
-> [参考博客: wget命令详解](http://blog.csdn.net/RichardYSteven/article/details/4565931)
+> [参考: wget命令详解](http://blog.csdn.net/RichardYSteven/article/details/4565931)
 
 - 镜像整站 `wget --mirror -p --convert-links -P . URL`
     - –miror: 镜像下载
@@ -379,29 +391,32 @@ _ss_
 
 - 获取API返回数据 `wget -q url -O -`
 
+************************
+
+> [axel](https://github.com/axel-download-accelerator/axel)  
+> [aria2](https://github.com/aria2/aria2)  
+
 ****************************
-## 常用服务
+# 常用服务
 
-### 邮件服务器postfix和devecot
+## 邮件服务器postfix和devecot
 
-### FTP
+## FTP
 
-#### 基础
-
-#### 使用
+### 使用
 - 登录`ftp host port`
 
-#### 手机和电脑之间传输管理文件
+### 手机和电脑之间传输管理文件
 > 前提是两个设备处于同一个局域网, 也就是说连同一个WIFI, 或者电脑开热点给手机连?
 
-##### 手机
+#### 手机
 > 手机安装 FeelFTP , 然后设置编码为utf-8, 开启服务器  
 > 或者安装ES文件浏览器, 也带有FTP服务器, 但是不稳定, 切出去就停了, 而且不能选择上SDK卡
 
-##### 电脑
+#### 电脑
 > 安装FileZila 配置正确的ip 端口 用户名 口令 完成连接
 
-#### 配置FTP服务器
+### 配置FTP服务器
 - `sudo apt-get install vsftpd -y`
 - `sudo systemctl start vsftpd.service`
 - 创建用户 `sudo useradd -d /home/uftp -s /bin/bash uftp`
@@ -426,43 +441,60 @@ _ss_
     # 使用utf8编码
     utf8_filesystem=YES
 ```
-- 新建文件 sudo touch /etc/vsftpd.user_list
-- 修改权限 `sudo chmod a+w /etc/vsftpd.user_list`
-- 添加用户名 `uftp`
-- 设置用户目录只读 `sudo chmod a-w /home/common`
-- 新建公共目录 设置权限 `mkdir /home/common/public && sudo chmod 777 -R /home/common/public`
-- 重启服务 `sudo systemctl restart vsftpd.service`
+1. 新建文件 sudo touch /etc/vsftpd.user_list
+1. 修改权限 `sudo chmod a+w /etc/vsftpd.user_list`
+1. 添加用户名 `uftp`
+1. 设置用户目录只读 `sudo chmod a-w /home/common`
+1. 新建公共目录 设置权限 `mkdir /home/common/public && sudo chmod 777 -R /home/common/public`
+1. 重启服务 `sudo systemctl restart vsftpd.service`
 
 ```sh
-     ~$ sudo mkdir /home/common
-     ~$ sudo touch /home/common/welcome.txt
-     ~$ sudo useradd -d /home/common -s /bin/bash common
-     ~$ sudo passwd common
-     ~$ sudo rm /etc/pam.d/vsftpd
-     ~$ sudo usermod -s /sbin/nologin common
-     ~$ sudo chmod a+w /etc/vsftpd.conf
-     ~$ sudo vim /etc/vsftpd.conf
-     ~$ sudo vim /etc/vsftpd.user_list
-     ~$ sudo chmod a-w /home/common
-     ~$ sudo mkdir /home/common/public && sudo chmod 777 -R /home/common/public
-     ~$ sudo systemctl restart vsftpd.service
+    $ sudo mkdir /home/common
+    $ sudo touch /home/common/welcome.txt
+    $ sudo useradd -d /home/common -s /bin/bash common
+    $ sudo passwd common
+    $ sudo rm /etc/pam.d/vsftpd
+    $ sudo usermod -s /sbin/nologin common
+    $ sudo chmod a+w /etc/vsftpd.conf
+    $ sudo vim /etc/vsftpd.conf
+    $ sudo vim /etc/vsftpd.user_list
+    $ sudo chmod a-w /home/common
+    $ sudo mkdir /home/common/public && sudo chmod 777 -R /home/common/public
+    $ sudo systemctl restart vsftpd.service
 ```
 
-******************************
-### Ssh
-> [详细](/Linux/Base/Ssh.md)
+************************
 
-### telnet
-> 远程控制服务器的一种协议和SSH类似
+## SSH
+> [详细](/Linux/Base/SSH.md)
+
+## Telnet
 
 > [linux telnet命令参数](http://www.linuxso.com/command/telnet.html)  
 > [每天一个linux命令（58）：telnet命令](http://www.cnblogs.com/peida/archive/2013/03/13/2956992.html)
 
-- 测试连通性 `telnet ip port` 如果端口开放则提示 Connected, 否则会提示 refused 
+- 测试端口连通性 `telnet ip port` 如果端口开放则提示 Connected, 否则会提示 refused 
+    - netcat 具有同样效果 `nc -v -z -n ip port`
 
-***********
-### VPN
-#### shadowsocks
+************************
+## Proxy
+> 代理
+
+- mitmproxy tinyproxy mars
+
+## VPN
+### tun/tap
+> [参考: linux下TUN/TAP虚拟网卡的使用](https://blog.csdn.net/bytxl/article/details/26586109)  
+
+#### TUN TAP 区别
+
+> TUN 
+1. 工作在IP层 第三层 
+
+> TAP
+1. 工作在数据链路层，第二层 
+
+### shadowsocks
 _服务端_
 - 安装服务端`sudo pip install shadowsocks`
 - 启动服务`sudo ssserver -p 443 -k sd -m aes-256-cfb`     
@@ -485,8 +517,7 @@ _客户端_
 - `sslocal -c /etc/ss/json`
 - 设置代理是1080端口即可
 
-
-#### proxychains
+### proxychains
 - 安装
     - [编译安装](https://github.com/rofl0r/proxychains-ng)
     - 包管理器  
@@ -494,9 +525,8 @@ _客户端_
         sudo pacman -S community/proxychains-ng # Arch
         sudo apt install proxychains  # apt
         ```
-- 配置
-配合楼上的 shadowsocks，修改文件 `/etc/proxychains.conf`
-    ```properties
+- 配置 配合楼上的 shadowsocks，修改文件 `/etc/proxychains.conf`
+    ```conf
     [ProxyList]
     # add proxy here ...
     # meanwile
@@ -505,11 +535,43 @@ _客户端_
     socks5  127.0.0.1  1080
     ```
 
+### OpenVPN
+> [arch wiki](https://wiki.archlinux.org/index.php/OpenVPN)
 
-### 防火墙
+1. 服务端提供 ca 文件
+1. 配置文件 `connect.ovpn`
+    ```
+        client
+        dev tun
+        proto tcp
+        remote IP PORT               # 服务端IP地址映射的公网IP地址 端口
+        resolv-retry infinite
+        nobind
+        persist-key
+        persist-tun
 
-#### iptables
-> [参考博客: linux下IPTABLES配置详解](http://www.cnblogs.com/JemBai/archive/2009/03/19/1416364.html)
+        ca ca.crt # ca 文件
+
+        auth-user-pass # 可选 password 文件
+
+        comp-lzo
+        verb 3
+    ```
+1. 账户密码文件
+    ```
+        sudo openvpn --daemon --cd /etc/openvpn/client --config connect.ovpn --auth-user-pass /etc/openvpn/client/passwd --log-append /path/to/log.log
+    ```
+
+> ERROR: Cannot open TUN/TAP dev /dev/net/tun: No such device
+1. modinfo tun 查看内核模块是否存在
+1. 尝试 sudo pacman -S networkmanager-vpnc 并重启
+
+************************
+
+## 防火墙
+
+### iptables
+> [参考: linux下IPTABLES配置详解](http://www.cnblogs.com/JemBai/archive/2009/03/19/1416364.html)
 
 > 其主要配置文件为: `/etc/sysconfig/iptables`
 
@@ -525,3 +587,37 @@ _有时候会发生这样的事情_
 1. 服务器的服务是正常启动的, 但是客户端连不上, 然后使用curl 去访问那个端口, 报错说 curl: (7) Failed to connect to xxxx port 8080: 没有到主机的路由
 2. 那么这时候就要检查防火墙了
 
+************************
+## 远程桌面
+> [参考: 连接Linux远程桌面的四个方法](https://www.cnblogs.com/hw-1015/articles/5910969.html)  
+> [参考: 你会在linux服务器上安装远程桌面吗？](https://www.zhihu.com/question/20301978)  
+
+### VNC
+> Virtual Network Computing 
+
+> [参考: Ubuntu远程SSH及x11vnc远程桌面连接](https://blog.csdn.net/ywueoei/article/details/79952727)  
+
+1. 服务端 安装 `yay realvnc-vnc-server`
+1. 设置密码 `x11vnc -storepasswd`
+1. 使用密码启动 `x11vnc -forever -shared -rfbauth ~/.vnc/passwd`
+    - 设置分辨率 `-geometry 1280×1024`
+
+1. 客户端 vnc-viewer(任意) 输入 ip 即可连接 
+
+> [noVNC](https://github.com/novnc/noVNC) `VNC client web application`
+
+************************
+
+### Xrdp
+> [参考: Xrdp - 通过Windows的RDP连接Linux远程桌面](https://www.linuxidc.com/Linux/2018-10/155073.htm)  
+
+************************
+
+## Tips
+### 查看进程占用的端口
+> netstat lsof fuser  
+
+> [参考: linux下常用命令查看端口占用](http://blog.csdn.net/ws379374000/article/details/74218530)
+
+- `lsof -i:端口号` 用于查看某一端口的占用情况，缺省端口号显示全部
+    - 或者 `cat /etc/services` 查看系统以及使用的端口

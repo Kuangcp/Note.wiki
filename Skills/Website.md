@@ -6,10 +6,9 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [常用的网站](#常用的网站)
     1. [国内镜像源站点](#国内镜像源站点)
-        1. [镜像站点](#镜像站点)
     1. [特别网站](#特别网站)
     1. [库托管](#库托管)
 1. [社区网站](#社区网站)
@@ -27,9 +26,6 @@ categories:
         1. [Python](#python)
         1. [Erlang](#erlang)
             1. [Elixir](#elixir)
-        1. [Go](#go)
-    1. [Git](#git)
-        1. [Github相关](#github相关)
     1. [持续集成](#持续集成)
     1. [前端](#前端)
         1. [素材网](#素材网)
@@ -37,22 +33,14 @@ categories:
     1. [人工智能](#人工智能)
     1. [在线工具](#在线工具)
 1. [工具软件](#工具软件)
-    1. [IDE](#ide)
-    1. [VCS](#vcs)
     1. [网络](#网络)
         1. [穿透工具](#穿透工具)
-        1. [抓包工具](#抓包工具)
         1. [Web服务器](#web服务器)
         1. [镜像](#镜像)
-    1. [安全](#安全)
-        1. [授权](#授权)
-        1. [构建工具](#构建工具)
     1. [文档处理](#文档处理)
-        1. [UML](#uml)
-        1. [Log文件](#log文件)
+        1. [Log处理](#log处理)
     1. [异步](#异步)
     1. [响应式](#响应式)
-    1. [Database](#database)
     1. [前端](#前端)
         1. [富文本编辑器](#富文本编辑器)
     1. [模拟器](#模拟器)
@@ -60,7 +48,7 @@ categories:
 1. [安卓手机](#安卓手机)
     1. [Google](#google)
 
-**目录 end**|_2019-04-22 00:14_|
+**目录 end**|_2020-07-05 14:58_|
 ****************************************
 # 常用的网站
 ## 国内镜像源站点
@@ -74,13 +62,6 @@ categories:
 - [程序员应该访问的最佳网站中文版](https://github.com/tuteng/Best-websites-a-programmer-should-visit-zh)
 
 - [mycat镜像站](http://dl.mycat.io/)
-
-### 镜像站点
-> Google
-- [1](https://rain.likeso.ml/)
-- [2](https://plus.likeso.ml/)
-- [3](http://www.kaseng.top/)
-
 
 ******************************
 ## 特别网站
@@ -105,6 +86,7 @@ categories:
 
 - [文档汉化](http://doczh.cn/)
 - [www.differencebetween.com](https://www.differencebetween.com/)
+- [alternativeto](https://alternativeto.net/) `需找一个程序的可替代程序`
 
 ## 库托管
 > [libraries.io](https://libraries.io/)
@@ -130,14 +112,17 @@ categories:
 - [IBM 开发社区](https://www.ibm.com/developerworks/cn/)
 - [daocloud社区](http://open.daocloud.io/)
 - [techug.com](http://www.techug.com)`技术博客`
+- [https://www.yxgapp.com/](https://www.yxgapp.com/)
+- [www.52im.net](http://www.52im.net/)`IM社区`
 
 ## 国外社区
 Podcast、Reddit 以及TechRadar 
 - [Hacker News](https://news.ycombinator.com)
 
 ## 娱乐
-- [数字尾巴](http://www.dgtle.com/portal.php) `小清新的数字技术`
+- [数字尾巴](http://www.dgtle.com) `小清新的数字技术`
 - [粤语影院](http://www.yueyuyy.com/)
+- [子米影院](http://zimiyy.com/)
 
 ********************************
 
@@ -152,7 +137,7 @@ Podcast、Reddit 以及TechRadar
 - [安卓在X86设备上的ISO下载](http://www.android-x86.org/download)
 
 ## 字典网站
-> [参考博客: 搜索列表](http://www.lingoes.cn/zh/translator/webengine.htm)
+> [参考: 搜索列表](http://www.lingoes.cn/zh/translator/webengine.htm)
 
 - [海词词典](http://dict.cn/)
 - [汉典](http://www.zdic.net/)
@@ -172,6 +157,7 @@ Podcast、Reddit 以及TechRadar
 - [hackerrank](https://www.hackerrank.com)
 - [leetcode 中国](http://leetcode-cn.com/)
 - [lintcode](http://www.lintcode.com)
+- [javatpoint](https://www.javatpoint.com)  
 
 ## 并发
 - [并发编程网 http://ifeve.com](http://ifeve.com/)
@@ -194,25 +180,12 @@ Podcast、Reddit 以及TechRadar
 #### Elixir
 > [官网](https://elixir-lang.org/)
 
-### Go
-- [go](http://www.runoob.com/go/go-tutorial.html)
-- [在线编译执行 学习go](http://www.vaikan.com/go/a-tour-of-go/#1) `在线编辑运行`
-
-********************************************
-## Git
-- [廖雪峰学习网站](https://www.liaoxuefeng.com/wiki/0013739516305929606dd18361248578c67b8067c8c017b000)
-
-### Github相关
-- [Github-page优秀示例](https://github.com/collections/github-pages-examples)`大厂的网页`
-
 ## 持续集成 
 - [国内一个产品](https://flow.ci/) | [文档](https://github.com/FlowCI/docs/blob/master/intro_base.md)
 
 **************************************
 ## 前端
 - [json.cn](https://www.json.cn/)`json工具`
-- [pixlr](https://pixlr.com/editor/)`简直神器啊, 在线使用PS, woc!!!`
-- [PS在线工具](https://www.photoshop.com/tools?wf=editor)`功能有限,也可以玩玩`
 - [bootcdn](http://www.bootcdn.cn/) `常用js css的cdn`
 - [填充图](https://placeholder.com/)
 - [jshell](https://fiddle.jshell.net/)`可以在线练习HTML CSS Js`
@@ -242,24 +215,6 @@ Podcast、Reddit 以及TechRadar
 > [runnable.com](https://runnable.com)
 - [coder.com](https://coder.com/)`BS模式的 VsCode`
 
-## IDE
-- [IDEA](https://www.jetbrains.com/idea/)
-    - [lanyus](http://blog.lanyus.com/6.html)
-- [Eclipse](http://www.eclipse.org/)
-    - [中科大eclipse镜像源](http://mirrors.ustc.edu.cn/eclipse/technology/epp/downloads/release/)
-
-**************************
-## VCS
-- [SVN](https://subversion.apache.org/)
-    - [submin](https://supermind.nl/submin/)`SVN管理的Web界面`
-- [git](https://git-scm.com/) `最好用的vcs`
-
-_自建Git服务_
-- [gogs](https://github.com/gogits/gogs) `自建git服务器`
-- [gitea](https://github.com/go-gitea/gitea) `gogs加强`
-    - [docker安装](https://docs.gitea.io/zh-cn/install-with-docker/)
-
-
 ***************
 ## 网络
 ### 穿透工具
@@ -267,12 +222,6 @@ _自建Git服务_
 - [ngrok](https://ngrok.com/)`随机域名到穿透到内网 eg: ngrok http 8080`
 - [frp](https://diannaobos.com/frp/)`自己服务器外网到内网穿透`
     - [下载地址](https://file.diannaobos.com/frp_releases/)[使用帮助](https://diannaobos.com/post/470.html)
-
-### 抓包工具
-- [whistle](https://github.com/avwo/whistle) `nodejs 平台的抓包工具`
-- [fiddler](https://www.telerik.com/fiddler)`windows平台抓包工具`
-- [charles](https://www.charlesproxy.com/)`跨平台收费`
-    - [咳咳](http://charles.iiilab.com/)
 
 ### Web服务器
 - [tomcat](http://tomcat.apache.org/)`Apache基金会`
@@ -282,33 +231,9 @@ _自建Git服务_
 ### 镜像
 > [浙大镜像工具](https://github.com/aploium/zmirror)
 
-## 安全
-### 授权
-- [jwt](https://jwt.io)`JSON WEB TOKEN`
-
-### 构建工具
-- [Maven](http://maven.apache.org/)
-- [service.gradle.org](http://service.gradle.org)`Official download`
-    - [gradle-tomcat-plugin](https://github.com/bmuschko/gradle-tomcat-plugin)`gradle中tomcat插件`
-- [sbt](https://github.com/sbt/sbt)
-
 ## 文档处理
-- [Gitbook](https://github.com/GitbookIO/gitbook)
-    - [gitbook-use](https://github.com/zhangjikai/gitbook-use)`Gitbook的使用`
-- [pandoc](https://github.com/jgm/pandoc) `一个文档格式转换的软件，markdown docx`
-- [retext](https://github.com/retext-project/retext)`markdown书写软件`
-- [API文档管理](http://doclever.cn/controller/index/index.html)
 
-### UML
-- [wiki: list of uml tools](https://en.wikipedia.org/wiki/List_of_Unified_Modeling_Language_tools)
-- [免费UML软件统计 博客](http://blog.csdn.net/s464036801/article/details/8469166)
-- [bouml](http://www.bouml.fr/download.html#Debian) `官方网站下载`
-- [argouml](http://argouml.tigris.org/) `argouml官网`
-- [visual paradigm](https://online.visual-paradigm.com)
-
-yed astah dia 
-
-### Log文件
+### Log处理
 > 方便的查看Log文件
 - [otroslogviewer](https://github.com/otros-systems/otroslogviewer)
 - [chainsaw](http://logging.apache.org/chainsaw/2.x/)
@@ -320,14 +245,6 @@ yed astah dia
 
 ## 响应式
 - [vertx](http://vertx.io/)`构建响应式应用程序`
-
-****************************
-## Database
-- [sssdb](https://github.com/ideawu/ssdb) `键值对数据库`
-- [MySQL官方下载地址](https://dev.mysql.com/downloads/mysql/)
-    - [Mysql-Font](https://github.com/NilsHoyer/MySQL-Front) `连接Mysql的客户端`
-    - [HeidiSQL](https://github.com/HeidiSQL/HeidiSQL)`十分好用`
-- [sqlectron](https://github.com/sqlectron/sqlectron-gui) `简单直观的数据库图形化软件`
 
 *******************************
 ## 前端

@@ -2,21 +2,23 @@
 title: Jvm 性能调优
 date: 2018-11-21 10:56:52
 tags: 
-    - JDK
     - JVM
 categories: 
     - Java
 ---
 
 **目录 start**
- 
+
 1. [Java的性能调优](#java的性能调优)
-    1. [JVM参数配置](#jvm参数配置)
+    1. [JVM参数调优](#jvm参数调优)
         1. [IDEA参数调优](#idea参数调优)
     1. [内存优化](#内存优化)
         1. [堆外内存](#堆外内存)
 1. [主要指标分析](#主要指标分析)
     1. [JDK自带工具](#jdk自带工具)
+        1. [java](#java)
+            1. [环境变量的使用](#环境变量的使用)
+            1. [执行含main方法的类](#执行含main方法的类)
         1. [jps](#jps)
         1. [jstat](#jstat)
         1. [jinfo](#jinfo)
@@ -27,19 +29,23 @@ categories:
     1. [开源项目](#开源项目)
         1. [Arthas](#arthas)
     1. [图形化](#图形化)
+        1. [JProfiler](#jprofiler)
         1. [jvisualvm](#jvisualvm)
         1. [MAT](#mat)
         1. [IBM Heap Analyzer](#ibm-heap-analyzer)
 
-**目录 end**|_2019-04-22 16:30_|
+**目录 end**|_2020-06-29 19:16_|
 ****************************************
 
 # Java的性能调优
 
-## JVM参数配置
-> [参考博客: JVM实用参数（一）JVM类型以及编译器模式](http://ifeve.com/useful-jvm-flags-part-1-jvm-types-and-compiler-modes-2/)
+## JVM参数调优
+> [参考: JVM实用参数（一）JVM类型以及编译器模式](http://ifeve.com/useful-jvm-flags-part-1-jvm-types-and-compiler-modes-2/)
 
 - [xxfox](http://xxfox.perfma.com/)`Jvm参数辅助工具`
+
+> [参考: JVM动态反优化](https://blog.mythsman.com/post/5d2c12cc67f841464434a3ec/)   
+> [General Java Troubleshooting ](https://docs.oracle.com/en/java/javase/11/troubleshoot/general-java-troubleshooting.html)  
 
 ### IDEA参数调优
 ```conf
@@ -57,8 +63,8 @@ categories:
     -XX:ReservedCodeCacheSize=320m # 编译时代码缓存 IDEA 警告不能低于240M
 ```
 
-> [参考博客: Java’s -XX:+AggressiveOpts: Can it slow you down?](https://www.opsian.com/blog/aggressive-opts/)  
-> [参考博客: JVM参数MetaspaceSize的误解 ](https://mp.weixin.qq.com/s/jqfppqqd98DfAJHZhFbmxA?)
+> [参考: Java’s -XX:+AggressiveOpts: Can it slow you down?](https://www.opsian.com/blog/aggressive-opts/)  
+> [参考: JVM参数MetaspaceSize的误解 ](https://mp.weixin.qq.com/s/jqfppqqd98DfAJHZhFbmxA?)
 
 *********************
 
@@ -80,6 +86,18 @@ categories:
 # 主要指标分析
 ## JDK自带工具
 > 都是jdk的bin目录下的工具
+
+### java
+#### 环境变量的使用
+> java [-options] -jar jarfile [args...]
+
+> [What is the java -D command-line option good for? ](https://coderanch.com/t/178539/certification/java-command-line-option-good)
+- 传入 `java -Dkey=true -jar xxx.jar`
+    - *-D 参数* 要前于 -jar
+- 获取 `System.getProperty("key", "defaultvalue");`
+
+#### 执行含main方法的类
+- `java -cp jarfile[:jarfile2] className`
 
 ### jps
 > 主要用来输出JVM中运行的进程状态信息
@@ -103,7 +121,7 @@ categories:
     - `jstat -gcutil -t -h5 7919 1000 50`
 
 ### jinfo 
-> 观察运行中的java程序的运行环境参数：参数包括Java System属性和JVM命令行参数
+> 观察运行中的 java 进程的运行环境参数：参数包括 Java System 属性和 JVM 命令行参数
 - Demo:
     - jinfo 14352
     - jinfo -sysprops 14352
@@ -128,8 +146,12 @@ categories:
     - -F: 强制产生一个线程dump
     - -m: 打印java和native frames
     - -l: 打印关于锁的附加信息
-- Demo:
-    - jstack -F $PID
+
+- 找出占用CPU最高的线程:
+    1. `jps 或者 ps aux | grep xxx` 得到想要的Java进程id
+    1. `top -Hp 进程id` 查看 time 占用最长 或者 CPU占用最高 的线程
+    1. `printf %x 线程id` 得到 16进制 线程id
+    1. `jstack 进程id | grep -A 20 16进制线程id` 查看该线程的栈,进而分析到代码
 
 ### jcmd
 
@@ -147,47 +169,43 @@ categories:
 ************************
 
 ## 图形化
+### JProfiler
+> [Official Site](https://www.ej-technologies.com/products/jprofiler/overview.html)  
+
 ### jvisualvm
 > [Github:visualvm](https://github.com/oracle/visualvm)  
+> [visualgc plugin](https://www.oracle.com/technetwork/java/visualgc-136680.html)  
 
-> [参考博客: java内存泄漏的定位与分析](https://blog.csdn.net/lc0817/article/details/67014499)
+> [参考: java内存泄漏的定位与分析](https://blog.csdn.net/lc0817/article/details/67014499)
+> [使用 VisualVM 进行性能分析及调优](https://www.ibm.com/developerworks/cn/java/j-lo-visualvm/index.html)  
+> [参考: JVisualVM简介与内存泄漏实战分析](http://www.cnblogs.com/belen/p/5573501.html)
 
-************************
+- `Local`
+- `Remote`
+    -  通常使用两种方式连接远程JVM: JMX jstatd
+    
+    - **`jmx`**
+        - [JMX](/Java/AdvancedLearning/JMX.md)
 
-`Local`
+    - **`jstatd`**
+        1. vim jstatd.all.policy 
+            ```
+                grant codebase "file:${java.home}/../lib/tools.jar" {
+                    permission java.security.AllPermission;
 
-> [使用 VisualVM 进行性能分析及调优](https://www.ibm.com/developerworks/cn/java/j-lo-visualvm/index.html)
-> [参考博客: JVisualVM简介与内存泄漏实战分析](http://www.cnblogs.com/belen/p/5573501.html)
-
-********************
-
-`Remote`
--  通常使用两种方式连接远程JVM: JMX jstatd
-
-> [参考博客: JVisualVM远程监控](https://blog.csdn.net/ericzx2008/article/details/23097403)
-
-**`jmx`**
-
-**`jstatd`**
-
-1. vim jstatd.all.policy 
-    ```
-        grant codebase "file:${java.home}/../lib/tools.jar" {
-            permission java.security.AllPermission;
-
-        };
-    ```
-1. jstatd -J-Djava.security.policy=jstatd.all.policy  -p 12028 -J-Djava.rmi.server.logCalls=true
-1. open jvisualvm create a remote with jstatd by above port 12028
+                };
+            ```
+        1. jstatd -J-Djava.security.policy=jstatd.all.policy  -p 12028 -J-Djava.rmi.server.logCalls=true
+        1. open jvisualvm create a remote with jstatd by above port 12028
 
 **************
 
 ### MAT
 > Memory Analyzer tool(MAT) | [Official Site](http://www.eclipse.org/mat/)
 
-> [参考博客: JAVA Shallow heap & Retained heap](http://www.cnblogs.com/lipeineng/p/5824799.html)
-
-> [ Official Doc: OQL Syntax](https://help.eclipse.org/neon/index.jsp?topic=%2Forg.eclipse.mat.ui.help%2Freference%2Foqlsyntax.html)
+> [参考: JAVA Shallow heap & Retained heap](http://www.cnblogs.com/lipeineng/p/5824799.html)  
+> [参考:  利用MAT分析JVM内存问题，从入门到精通](https://www.cnblogs.com/javaadu/p/11161380.html)  
+> [ Official Doc: OQL Syntax](https://help.eclipse.org/neon/index.jsp?topic=%2Forg.eclipse.mat.ui.help%2Freference%2Foqlsyntax.html)  
 
 他的 OQL 比较方便, 像写 SQL 一样去查询对象
 

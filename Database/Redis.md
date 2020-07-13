@@ -8,24 +8,26 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Redis](#redis)
     1. [Book](#book)
 1. [安装和配置](#安装和配置)
     1. [Windows](#windows)
     1. [Linux](#linux)
-        1. [docker安装redis](#docker安装redis)
-        1. [命令安装](#命令安装)
+        1. [Docker方式安装](#docker方式安装)
         1. [解压即用](#解压即用)
     1. [Redis配置文件](#redis配置文件)
 1. [数据类型](#数据类型)
     1. [String](#string)
+        1. [BitMap](#bitmap)
+        1. [HyperLogLog](#hyperloglog)
     1. [List](#list)
     1. [Set](#set)
     1. [Zset](#zset)
     1. [Hash](#hash)
-    1. [HyperLogLog](#hyperloglog)
     1. [GEO地理位置](#geo地理位置)
+1. [Scan](#scan)
+1. [Pipelining](#pipelining)
 1. [Pub/Sub发布和订阅](#pubsub发布和订阅)
 1. [客户端](#客户端)
     1. [Java](#java)
@@ -42,14 +44,14 @@ categories:
     1. [构建锁](#构建锁)
     1. [任务队列](#任务队列)
 
-**目录 end**|_2019-05-09 20:31_|
+**目录 end**|_2020-05-30 10:49_|
 ****************************************
 # Redis
 > [Official Site](https://redis.io/) | [Redis中文社区](http://www.redis.cn/) | [Redis教程](http://www.runoob.com/redis/redis-tutorial.html) 
 
 - [Redis Official doc zh](http://redisdoc.com/index.html)
 
-> [参考博客: nodejs + redis/mysql 连接池问题](https://www.cnblogs.com/laozhbook/p/nodejs_redis_connection_pool.html)`单线程问题`
+> [参考: nodejs + redis/mysql 连接池问题](https://www.cnblogs.com/laozhbook/p/nodejs_redis_connection_pool.html)`单线程问题`
 
 ## Book 
 > [Redis设计与实现 第二版](http://www.shouce.ren/api/view/a/13483)  
@@ -68,43 +70,30 @@ categories:
 	- 客户端登录 `auth redis1104`
 
 ## Linux
-### docker安装redis
+包管理器安装 redis 如 debian系`apt install redis` arch系`pacman -S redis`
+
+### Docker方式安装
 > [docker-install-redis](/Linux/Container/DockerSoft.md#redis)
-
-### 命令安装
-> 这样不太好做多个redis, 个人不喜欢这种方式
-
-- 安装 `apt install redis`
-- 开启数据库服务 `redis-server`
-- 打开客户端 `redis-cli`
 
 ### 解压即用
 > [下载我打包好的(仅适用于Linux平台)](https://github.com/Kuangcp/Configs/tree/master/Database/redis)  
-> [5.0.0](https://bin-1253378665.cos.ap-guangzhou.myqcloud.com/redis/redis-5.0.0.tar.gz)  | [4.0.2](http://cloud.kuangcp.top/redis-4.0.2.zip) | [3.2.8](http://cloud.kuangcp.top/redis-3.2.8.zip)
+> [4.0.2](http://cloud.kuangcp.top/redis-4.0.2.zip) | [3.2.8](http://cloud.kuangcp.top/redis-3.2.8.zip)
 
 `个人配置步骤:`
-1. 从源码编译: 官网下载源码，src下执行`make`进行编译，编译完成后，复制src目录中的`redis-cli redis-server`就可以用了，`redis-benchmark` 可选，测性能
+1. 从源码编译: [官网下载源码](https://redis.io/)
+    - src下执行`make`进行编译，编译完成后，复制src目录中的`redis-cli redis-server`就可以用了
+    - `redis-benchmark` 压测工具
+    
 1. 配置文件: 再复制下面的简化配置文件，或者使用源码中根目录下的配置文件自己配置下
     - [简化配置文件](https://raw.githubusercontent.com/Kuangcp/Configs/master/Database/redis/simple_redis.conf)
-1. 再创建以下两个脚本就可以便捷的使用redis了
+1. 再下载脚本就可以便捷的使用redis了 [shell辅助脚本](https://github.com/Kuangcp/Configs/tree/master/Database/redis/helper)
 
-`server_redis.sh`
-```sh
-    basepath=$(cd `dirname $0`; pwd)
-    echo $basepath
-    $basepath/redis-server $basepath/redis.conf>redis.log &
-```
-`client_redis.sh`
-```sh
-    basepath=$(cd `dirname $0`; pwd)
-    $basepath/redis-cli -p 6379
-```
+************************
 
-****************************
 ## Redis配置文件
 - [配置文件讲解](https://github.com/Kuangcp/Configs/blob/master/Database/redis/explain_redis.conf) | [原始配置文件](https://github.com/Kuangcp/Configs/blob/master/Database/redis/redis.conf)
 
-- `使用ing`[简化配置文件](https://github.com/Kuangcp/Configs/blob/master/Database/redis/simple_redis.conf) 
+- [简化配置文件](https://github.com/Kuangcp/Configs/blob/master/Database/redis/simple_redis.conf) 
 
 **************************
 
@@ -114,8 +103,15 @@ categories:
 ## String
 > 字符串就是字节组成的序列 可以放字节串，整数，浮点数
 
-- `set key newval nx `存在则set失败
-- `set key newval xx `不存在则set失败
+> `SET key value [EX seconds] [PX millisecounds] [NX|XX]`
+
+- EX seconds:设置键的过期时间为second秒
+- PX millisecounds:设置键的过期时间为millisecounds 毫秒
+- NX:只在键不存在的时候,才对键进行设置操作
+- XX:只在键已经存在的时候,才对键进行设置操作
+
+SET操作成功后,返回的是OK,失败返回NIL
+
 - `incr incrby decr decrby`  只要存入的String能被解析为数值,就能执行这些命令: 递增或者递减
 - `incr` 是原子操作即并发的情况下不会有脏读(可用于主键生成策略)
 - `getset key val` get旧值并且set新值
@@ -126,11 +122,38 @@ categories:
 - `del key` 返回1被删除，0 key不存在
 - `type key` 返回值的类型
 - `expire key secondes` 设置或改变超时时间，精度是秒或毫秒
-	- `set key val ex secondes` set时设置超时时间
 - `persist key` 去除超时时间
 - `ttl key` 查看剩余存活时间 -1表示永久 -2表示没有该key
 
+************************
+
+### BitMap
+> [参考: redis的bitset实战](https://segmentfault.com/a/1190000016296106)  
+
+基于string, 可以操作每个 bit 的值
+- setbit key offset value
+    - `set key 上偏移量offset(2^32) 的 值 value(0/1)`
+- getbit key offset 
+- bitop 
+    - 主要做bitset的and、or、xor、not操作，结果存在新的bitset中，注意时间复杂度为O(N)
+- bitpos
+    - 返回指定bitset中在指定起始位置中第一个出现指定值的offset，不传start，end默认估计是0,-1
+- bitcount
+    - 统计bitset中出现1的个数
+
+### HyperLogLog
+> 用于做基数统计的算法
+
+HyperLogLog 的优点是，在输入元素的数量或者体积非常非常大时，计算基数所需的空间总是固定 的、并且是很小的  
+
+- PFADD 添加元素到制定 HyperLogLog 中
+- PFCOUNT 返回给定 HyperLogLog 的基数估算值。
+- PFMERGE 将多个 HyperLogLog 合并为一个 HyperLogLog 
+
+************************
+
 ## List
+- llen 
 - `rpush key val val val `右/尾添加元素 lpush是左/头，若表不存在就新建
 - `rpushx key value` 若表不存在就什么都不做，否则尾插元素
 - `rpop key` 从list右/尾端中删除元素返回元素值 没有了就返回null
@@ -165,6 +188,8 @@ categories:
 - `SUNIONSTORE destination key [key ...]`
 - `SSCAN key cursor [MATCH pattern] [COUNT count]` 参考 SCAN 命令
 
+************************
+
 ## Zset
 > 元素是键值对，键是member成员，值是score分值必须是浮点数
 
@@ -187,7 +212,7 @@ categories:
 - ZREMRANGEBYSCORE
 - ZREVRANGEBYSCORE
 - ZREVRANK
-- ZSCORE
+- `ZSCORE key member` 依据指定member获取score
 - ZUNIONSTORE
 - `zinterstore` 进行集合之间的并集（可以看作关系型数据库的多表连接）
 - ZSCAN
@@ -195,8 +220,10 @@ categories:
 - ZLEXCOUNT
 - ZREMRANGEBYLEX
 
+************************
+
 ## Hash
-> (类似Map 嵌套，一个内置的微型redis)
+> key-value 结构
 
 - HDEL 删除散列中指定的K
 - HEXISTS
@@ -214,10 +241,7 @@ categories:
 - HSCAN
 - HSTRLEN
 
-## HyperLogLog
-- PFADD
-- PFCOUNT
-- PFMERGE
+************************
 
 ## GEO地理位置
 - GEOADD
@@ -227,8 +251,40 @@ categories:
 - GEORADIUSBYMEMBER
 - GEOHASH
 
-***************
+************************
+# Scan
+> [Doc: Scan](http://doc.redisfans.com/key/scan.html) 
+
+`注意 scan如果模式匹配的范围比较大会和 keys 一样的阻塞进程`
+
+- **SCAN** 命令用于迭代当前数据库中的数据库键 相较于 keys 降低阻塞进程的概率。
+    - cursor 游标 
+        - 注意这个游标不是 常见的 fori 循环里的i 是规律递增，第一次 sscan 会返回 cursor(第一个参数) 需要下一次拿这个 cursor 作为参数继续获取，直到返回 0 表示迭代完成 如果数据发生变化游标也会变化，且 count 是不保证准确数量的
+    - count 数量
+        - redis 不保证返回的数据数量严格等于 count 只保证大于等于 **注意count不能小于1 否则报 syntax error**
+    - match pattern 匹配key的模式
+    - 因为 这种不易理解的迭代方式, Spring 的 RedisTemplate 只提供了 count pattern 参数 cursor 默认为0
+
+- **SSCAN** 命令用于迭代 Set 键中的元素。
+- **HSCAN** 命令用于迭代哈希键中的键值对。
+- **ZSCAN** 命令用于迭代有序集合中的元素（包括元素成员和元素分值）
+
+> 使用SCAN命令代替原有全查询命令更安全，因为是部分查询不容易像全查询命令那样阻塞Redis进程，因此往往生产环境会禁止全查询命令 keys smembers 等 
+
+> 注意 scan 命令只能顺序依据返回的cursor进行查找，而且由于实现方式，不一定每次查询是有数据的  
+> 也就导致了在有大量key的db里面 找到 match pattern 的所有key 靠手工执行scan一次次找是不可能的
+
+************************
+
+# Pipelining
+> 一次请求/响应服务器能实现处理新的请求即使旧的请求还未被响应。这样就可以将多个命令发送到服务器，而不用等待回复，最后在一个步骤中读取该答复。
+
+- `(printf "PING\r\nPING\r\nPING\r\n"; sleep 1) | nc localhost 6379`
+
+************************
+
 # Pub/Sub发布和订阅
+> 基于阻塞 list 实现
 
 - `PSUBSCRIBE pattern [pattern ...]`
     - 订阅一个或多个符合给定模式的频道。每个模式以 * 作为匹配符，比如 it* 匹配所有以 it 开头的频道( it.news 、 it.blog 、 it.tweets 等等)，
@@ -264,9 +320,15 @@ categories:
 - [redis文档](https://pypi.python.org/pypi/redis/) `python操作redis的库的文档`
 
 ## GUI客户端
-> [Redis Desktop Manager](https://github.com/uglide/RedisDesktopManager/)
-> [FastoRedis](https://fastoredis.com/)
-> [Redis Plus](https://gitee.com/MaxBill/RedisPlus)
+> [官方收录 客户端](https://redis.io/clients) | [alternativeto 列表](https://alternativeto.net/software/redily/)
+
+> [Redis Desktop Manager](https://github.com/uglide/RedisDesktopManager/)  
+> [FastoRedis](https://fastoredis.com/)  
+> [Redis Plus](https://gitee.com/MaxBill/RedisPlus)  
+> Redily  
+> [Medis](https://github.com/luin/medis)  
+> [rdbtools](https://rdbtools.com)  
+> p3x-redis-ui  
 
 *********
 
@@ -287,7 +349,7 @@ categories:
 # Redis的应用场景
 > [Redis的n种妙用，不仅仅是缓存 ](https://mp.weixin.qq.com/s?__biz=MzI3NzE0NjcwMg==&mid=2650123010&idx=2&sn=c17bd9192daa15c00502b7e27acacc61&chksm=f36bb623c41c3f35060bf244eddddc25ea6e2b96900f57299e0d8ffe548a08823b057dee5baf&mpshare=1&scene=1&srcid=0109PazxT49BtR2oCJ6Od32h&pass_ticket=ZX4WKje%2FJzbdB6LEivhrNCtzmljNugDZul02fl5SX4snt5QLMa6Cle9o1I5CumfQ#rd)
 
-> [参考博客: 为什么我们做分布式使用Redis？](https://my.oschina.net/u/3971241/blog/2221560)`缓存的场景和应对措施`
+> [参考: 为什么我们做分布式使用Redis？](https://my.oschina.net/u/3971241/blog/2221560)`缓存的场景和应对措施`
 
 ## 作为日志记录
 ## 作为网站统计数据

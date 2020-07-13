@@ -8,12 +8,13 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [计算机中的IO](#计算机中的io)
     1. [IO模型](#io模型)
         1. [Blocking IO](#blocking-io)
         1. [Nonblocking IO](#nonblocking-io)
         1. [IO multiplexing](#io-multiplexing)
+        1. [Signal driven IO](#signal-driven-io)
         1. [Asynchronous IO](#asynchronous-io)
         1. [经典比喻](#经典比喻)
     1. [阻塞和非阻塞](#阻塞和非阻塞)
@@ -28,10 +29,10 @@ categories:
         1. [poll](#poll)
         1. [epoll](#epoll)
 
-**目录 end**|_2019-04-22 16:30_|
+**目录 end**|_2020-04-27 23:42_|
 ****************************************
 # 计算机中的IO
-> [参考博客: IO - 同步，异步，阻塞，非阻塞 ](https://blog.csdn.net/historyasamirror/article/details/5778378)  
+> [参考: IO - 同步，异步，阻塞，非阻塞 ](https://blog.csdn.net/historyasamirror/article/details/5778378)  
 
 IO在计算机中指 Input/Output，也就是输入和输出。由于程序和运行时数据是在内存中驻留，由CPU这个超快的计算核心来执行，涉及到数据交换的地方，通常是磁盘、网络等，就需要IO接口。
 
@@ -43,7 +44,7 @@ IO在计算机中指 Input/Output，也就是输入和输出。由于程序和�
 - Signal driven IO
 - Asynchronous IO
 
-> [参考博客: 使用异步 I/O 大大提高应用程序的性能](https://www.ibm.com/developerworks/cn/linux/l-async/)  
+> [参考: 使用异步 I/O 大大提高应用程序的性能](https://www.ibm.com/developerworks/cn/linux/l-async/)  
 
 对于一个network IO (这里我们以read举例)，它会涉及到两个系统对象: 
 - 调用这个IO的process (or thread)
@@ -68,10 +69,12 @@ IO在计算机中指 Input/Output，也就是输入和输出。由于程序和�
 
 如果处理的连接数不是很高的话，使用select/epoll的web server不一定比使用multi-threading + blocking IO的web server性能更好，可能延迟还更大。select/epoll的优势并不是对于单个连接能处理得更快，而是在于能处理更多的连接。
 
-### Asynchronous IO
-> 用的比较少 
+### Signal driven IO
+在信号驱动IO模型中，当用户线程发起一个IO请求操作，会给对应的socket注册一个信号函数，然后用户线程会继续执行  
+当内核数据就绪时会发送一个信号给用户线程，用户线程接收到信号之后，便在信号函数中调用IO读写操作来进行实际的IO请求操作。
 
-> [参考博客: 异步AIO的研究](http://rango.swoole.com/archives/282)  
+### Asynchronous IO
+> [参考: 异步AIO的研究](http://rango.swoole.com/archives/282)  
 
 用户进程发起read操作之后，立刻就可以开始去做其它的事。而另一方面，从kernel的角度，当它受到一个asynchronous read之后，首先它会立刻返回，所以不会对用户进程产生任何block。  
 然后kernel会等待数据准备完成，然后将数据拷贝到用户内存，当这一切都完成之后，kernel会给用户进程发送一个signal，告诉它read操作完成了。  
@@ -86,11 +89,18 @@ IO在计算机中指 Input/Output，也就是输入和输出。由于程序和�
 ************************
 
 ## 阻塞和非阻塞
+阻塞和非阻塞关注的是程序在等待调用结果（消息，返回值）时的状态.  
 
-调用blocking IO 会一直 block 住对应的进程直到操作完成, 该操作就是阻塞的  
+阻塞调用是指调用结果返回之前，当前线程会被挂起。调用线程只有在得到结果之后才会返回。  
+非阻塞调用指在不能立刻得到结果之前，该调用不会阻塞当前线程。  
+
+调用 blocking IO 会一直 block 住对应的进程直到操作完成, 该操作就是阻塞的  
 而 non-blocking IO 在 kernel 还未准备好数据的情况下会立刻返回, 该操作就是非阻塞的  
 
 ## 同步和异步
+同步和异步关注的是消息通信机制 (synchronous communication/ asynchronous communication)
+
+所谓同步，就是在发出一个*调用*时，在没有得到结果之前，该*调用*就不返回。但是一旦调用返回，就得到返回值了。 换句话说，就是由*调用者*主动等待这个*调用*的结果。
 
 在说明synchronous IO和asynchronous IO的区别之前，需要先给出两者的定义。Stevens给出的定义（其实是POSIX的定义）是这样子的：
 ```
@@ -99,15 +109,47 @@ IO在计算机中指 Input/Output，也就是输入和输出。由于程序和�
 ```
 
 两者的区别就在于 synchronous IO 做 `IO operation` 的时候会将process阻塞。  
-按照这个定义，之前所述的 blocking IO，non-blocking IO，IO multiplexing 都属于 synchronous IO。  
+按照这个定义，之前所述的 blocking IO，non-blocking IO，IO multiplexing `都属于 synchronous IO`。   
+在处理 IO 的时候，阻塞和非阻塞都是同步 IO。只有使用了特殊的 API 才是异步 IO。 Linux aio, Windows IOCP   
 
-有人可能会说，non-blocking IO并没有被block啊。 这是因为在第一阶段, 数据没有准备好就直接返回没有阻塞, 但是如果数据准备好了就要执行第二阶段 数据复制 的操作, 这个操作是会阻塞对应的进程的  
-而asynchronous IO则不一样，当进程发起IO 操作之后，就直接返回再也不理睬了，直到kernel发送一个信号，告诉进程说IO完成。在这整个过程中，进程完全没有被block。  
+有人可能会说，non-blocking IO并没有被block啊。   
+这是因为在第一阶段, 数据没有准备好就直接返回没有阻塞, 但是如果数据准备好了就要执行第二阶段 数据复制 的操作, 这个操作是会阻塞对应的进程的    
+而 asynchronous IO则不一样，当进程发起IO 操作之后，就直接返回再也不理睬了，直到kernel发送一个信号，告诉进程说IO完成。  
+在这整个过程中，进程完全没有被block。  
+
+************************
+ 
+阻塞，非阻塞：进程/线程要访问的数据是否就绪，进程/线程是否需要等待；  
+同步，异步：访问数据的方式，同步需要主动读写数据，在读写数据的过程中还是会阻塞；异步只需要I/O操作完成的通知，并不主动读写数据，由操作系统内核完成数据的读写。  
+
+> [知乎: 阻塞非阻塞和同步异步的区别](https://www.zhihu.com/question/19732473/answer/117012135)  
+
+讨论究竟是异步还是同步，一定要严格说明说的是哪一部分。  
+非阻塞是同步而不是异步，这毫无疑问是正确的，然而说某个框架是异步IO的框架，这也是正确的，因为说的其实是框架提供给业务代码的接口是异步的  
+不管是回调还是协程，比如说我们可以说某个库是异步的HTTPClient，并没有什么问题，因为说的是给业务代码的接口。
+
+> [参考](https://www.zhihu.com/question/19732473/answer/88599695)  
+
+我认为同步、异步、阻塞、非阻塞，是分3个层次的：CPU层次；线程层次；程序员感知层次。 这几个概念之所以容易混淆，是因为没有分清楚是在哪个层次进行讨论。
+
+**CPU层次**
+
+在CPU层次，或者说操作系统进行IO和任务调度的层次，现代操作系统通常使用异步非阻塞方式进行IO（有少部分IO可能会使用同步非阻塞轮询），即发出IO请求之后，并不等待IO操作完成，而是继续执行下面的指令（非阻塞），IO操作和CPU指令互不干扰（异步），最后通过中断的方式来通知IO操作完成结果。
+
+**线程层次**
+
+在线程层次，或者说操作系统调度单元的层次，操作系统为了减轻程序员的思考负担，将底层的异步非阻塞的IO方式进行封装，把相关系统调用（如read，write等）以同步的方式展现出来。然而，同步阻塞的IO会使线程挂起，同步非阻塞的IO会消耗CPU资源在轮询上。为了解决这一问题，就有3种思路：多线程（同步阻塞）；IO多路复用（select，poll，epoll）（同步非阻塞，严格地来讲，是把阻塞点改变了位置）；直接暴露出异步的IO接口，如kernel-aio和IOCP（异步非阻塞）。
+
+**程序员感知层次**
+
+在Linux中，上面提到的第2种思路用得比较广泛，也是比较理想的解决方案。然而，直接使用select之类的接口，依然比较复杂，所以各种库和框架百花齐放，都试图对IO多路复用进行封装。此时，库和框架提供的API又可以选择是以同步的方式还是异步的方式来展现。如python的asyncio库中，就通过协程，提供了同步阻塞式的API；如node.js中，就通过回调函数，提供了异步非阻塞式的API。
+
+总结因此，我们在讨论同步、异步、阻塞、非阻塞时，必须先明确是在哪个层次进行讨论。比如node.js，我们可以说她在程序员感知层次提供了异步非阻塞的API，也可以说在Linux下，她在线程层次以同步非阻塞的epoll来实现。
 
 ************************
 
 # 多路复用
-> [参考博客: IO多路复用](https://blog.csdn.net/chewbee/article/details/78108223)   
+> [参考: IO多路复用](https://blog.csdn.net/chewbee/article/details/78108223)   
 
 ## 多路复用模型
 Reactor 和 Proactor: 前者 使用同步IO, 后者使用异步IO
@@ -128,14 +170,15 @@ Reactor 和 Proactor: 前者 使用同步IO, 后者使用异步IO
 即通过epoll方式来观察多个流，epoll只会把发生了I/O事件的流通知我们，我们对这些流的操作都是有意义的，时间复杂度降低到O（k），其中k为产生I/O事件的流个数。
 
 ## IO多路复用函数
-> [参考博客: IO多路复用之select、poll、epoll详解](https://www.cnblogs.com/jeakeven/p/5435916.html)   
-> [参考博客: select、poll、epoll之间的区别总结](https://www.cnblogs.com/Anker/p/3265058.html)  
+> [参考: IO多路复用之select、poll、epoll详解](https://www.cnblogs.com/jeakeven/p/5435916.html)   
+> [参考: select、poll、epoll之间的区别总结](https://www.cnblogs.com/Anker/p/3265058.html)  
 
 IO复用机制可以同时监控多个描述符，当某个描述符就绪（读或写就绪），则立即通知相应程序进行读或写操作。   
-
 select/poll/epoll都是采用I/O多路复用机制的，其中select/poll是采用无差别轮询方式，而epoll是采用最小的轮询方式。  
 但 select，poll，epoll本质上都是同步I/O， 因为他们都需要在读写事件就绪后`自己`负责进行读写，也就是说这个读写过程是阻塞的    
 所以 select poll epoll 都是 Reactor 模型
+
+************************
 
 ### select
 
@@ -146,12 +189,16 @@ select/poll/epoll都是采用I/O多路复用机制的，其中select/poll是采�
 1. 同时每次调用select, 都需要在内核`遍历`传递进来的所有fd，这个开销在fd很多时也很大
 1. select支持的文件描述符数量太小了，默认是1024, 由FD_SETSIZE设置
 
+************************
+
 ### poll
 Poll的处理机制与Select类似，只是Poll选择了 pollfd 结构体 而不是 select 的 fd_set 结构来处理文件描述符的相关操作
 
 但是它没有最大连接数的限制，原因是它是`基于链表`来存储的, 但是同样的需要将所有的文件描述符复制来复制去
 
 poll还有一个特点是“水平触发”，如果报告了fd后，没有被处理，那么下次poll时会再次报告该fd。
+
+************************
 
 ### epoll
 epoll是在Linux内核2.6引进的，是select和poll函数的增强版。与select相比，epoll没有文件描述符数量的限制。  

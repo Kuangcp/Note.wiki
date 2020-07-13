@@ -4,16 +4,17 @@ date: 2019-03-17 14:23:29
 tags: 
     - 网络
 categories: 
-    - 计算机科学
+    - 计算机基础
 ---
 
 **目录 start**
- 
+
 1. [HTTP](#http)
     1. [请求方法](#请求方法)
-    1. [HTTP的返回码](#http的返回码)
-    1. [HTTP的缓存](#http的缓存)
+    1. [HTTP的状态码](#http的状态码)
+    1. [HTTP 缓存](#http-缓存)
     1. [Session和Cookie](#session和cookie)
+        1. [SessionId](#sessionid)
 1. [HTTP各个实现版本](#http各个实现版本)
     1. [HTTP/0.9](#http09)
     1. [HTTP/1.0](#http10)
@@ -21,15 +22,16 @@ categories:
     1. [HTTP/2](#http2)
     1. [HTTP/3](#http3)
 1. [HTTPS](#https)
+    1. [HTTPS 认证流程](#https-认证流程)
     1. [HSTS](#hsts)
 1. [CORS](#cors)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-06-24 02:06_|
 ****************************************
 # HTTP
 > HyperText Transfer Protocol 超文本传输协议 他是一种用于分布式、协作式和超媒体信息系统的应用层协议
 
-> [参考博客: HTTP详解](https://mp.weixin.qq.com/s?__biz=MzI3NzE0NjcwMg==&mid=2650123318&idx=1&sn=a0b20cfeda4bf0445de8c981533aca1b&chksm=f36bb117c41c3801a951407743aa9e850aa2d5e834fb87ecdc472c871b74d60254fe7d03cd4d&mpshare=1&scene=1&srcid=&pass_ticket=C2ojewcjO3f%2B94ARPux0b29jNh%2BTyGIKOzdhalFniunqbWndDpBOllbB79D9AqM0#rd)
+> [参考: HTTP详解](https://mp.weixin.qq.com/s?__biz=MzI3NzE0NjcwMg==&mid=2650123318&idx=1&sn=a0b20cfeda4bf0445de8c981533aca1b&chksm=f36bb117c41c3801a951407743aa9e850aa2d5e834fb87ecdc472c871b74d60254fe7d03cd4d&mpshare=1&scene=1&srcid=&pass_ticket=C2ojewcjO3f%2B94ARPux0b29jNh%2BTyGIKOzdhalFniunqbWndDpBOllbB79D9AqM0#rd)
 
 - 其实HTTP协议主要就是用来进行客户端和服务器之间进行通信的标准协议。
 - HTTP主要规定了客户端如何与服务器建立链接、客户端如何从服务器请求数据、服务器如何响应请求，以及最后连接如何关闭
@@ -62,12 +64,17 @@ categories:
 
 - [ ] Header中一些主要属性的含义和使用场景
 
-## HTTP的返回码
-> [完整列表 ](/FrontEnd/ResponseCode.md)
+## HTTP的状态码
+> [HTTP 状态码 完整列表](/FrontEnd/ResponseCode.md)
 
-## HTTP的缓存
+## HTTP 缓存
 
 ## Session和Cookie
+
+### SessionId 
+- [ ] Session 创建过程 生命周期
+
+************************
 
 # HTTP各个实现版本
 HTTP协议主要的版本有3个，分别是HTTP/1.0、HTTP/1.1和HTTP/2
@@ -125,11 +132,12 @@ HTTP协议主要的版本有3个，分别是HTTP/1.0、HTTP/1.1和HTTP/2
 > HTTP/2 是 HTTP 协议自 1999 年 HTTP 1.1 发布后的首个更新，主要基于 SPDY 协议(2012年google提出)  
 > [wiki HTTP/2](https://en.wikipedia.org/wiki/HTTP/2)
 
-> [参考博客: 面试官问：你了解HTTP2.0吗？](https://juejin.im/post/5c0ce870f265da61171c8c66)
-> [参考博客: HTTP/2 幕后原理](https://www.ibm.com/developerworks/cn/web/wa-http2-under-the-hood/index.html)
-> [参考博客: HTTP/2](http://www.hollischuang.com/archives/2066)
+> [参考: 面试官问：你了解HTTP2.0吗？](https://juejin.im/post/5c0ce870f265da61171c8c66)
+> [参考: HTTP/2 幕后原理](https://www.ibm.com/developerworks/cn/web/wa-http2-under-the-hood/index.html)
+> [参考: HTTP/2](http://www.hollischuang.com/archives/2066)
+> [参考: HTTP/2 服务器推送（Server Push）教程](http://www.ruanyifeng.com/blog/2018/03/http2_server_push.html)  
 
-> 新概念： 
+> 新概念
 1. 流（Stream）：已建立的TCP连接上的双向字节流，可以承载一个或多个消息。 一个TCP连接上可以有任意数量的流。
 1. 消息（Message）：一个完整的HTTP请求或响应，由一个或多个帧组成。特定消息的帧在同一个流上发送，这意味着一个HTTP请求或响应只能在一个流上发送。
 1. 帧（Frame）：通信的基本单位。
@@ -153,18 +161,47 @@ HTTP协议主要的版本有3个，分别是HTTP/1.0、HTTP/1.1和HTTP/2
     - 服务器端推送使得服务器可以预测客户端需要的资源，主动推送到客户端。
     - 例如：客户端请求index.html，服务器端能够额外推送script.js和style.css。
     - 实现原理就是客户端发出页面请求时，服务器端能够分析这个页面所依赖的其他资源，主动推送到客户端的缓存，当客户端收到原始网页的请求时，它需要的资源已经位于缓存。
+    - [Github: http2-chat-example](https://github.com/ebakhtarov/http2-chat-example )
 
 > HTTP 2.0 才是正常的 ISO 七层协议的实现，增加了第六层表示层  
-> 如果一开始就接触 HTTP 2.0，也就不会有所谓的“粘包”问题了，因为TCP发送数据时，数据本身就是结构化数据，实现了自我的边界定位！
+> 如果一开始就接触 HTTP 2.0，也就不会有所谓的“粘包”问题了，因为TCP发送数据时，数据本身就是结构化数据，实现了自我的边界定位
+
+Java: JDK9 才正式支持
+
+************************
 
 ## HTTP/3
 > [wiki: HTTP/3](https://en.wikipedia.org/wiki/HTTP/3)
 
+> [参考: HTTP3.0(QUIC的实现机制)](https://www.cnblogs.com/chenjinxinlove/p/10104854.html)  
+> [参考: 一文看完 HTTP3 的演化历程](https://www.infoq.cn/article/IgME_4ebP3d46m3tHbaT)  
+> [参考: HTTP3](https://http3-explained.haxx.se/zh/)  
+
+HTTP/3 只是一种基于 IETF QUIC（一种基于 UDP 的多路复用和安全传输）的新 HTTP 语法。
+
+************************
+
 # HTTPS
-> [SSL/TSL](/Skills/CS/WebSecurity.md#ssl和tsl)
+> [SSL & TLS](/Skills/Network/WebSecurity.md#ssl-tls)
+
+## HTTPS 认证流程
+1. 服务器生成一对密钥，私钥自己留着，公钥交给数字证书认证机构（CA）
+1. CA进行审核，并用CA自己的私钥对服务器提供的公钥进行签名生成数字证书
+1. 在 HTTPS 建立连接时，客户端从服务器获取数字证书，用CA的公钥（根证书）对数字证书进行验证，比对一致，说明该数字证书确实是CA颁发的
+    - 得此结论有一个前提就是：客户端的CA公钥确实是CA的公钥(反例：中间人攻击)，即该CA的公钥与CA对服务器提供的公钥进行签名的私钥确实是一对。
+    - 而CA又作为权威机构保证该公钥的确是服务器端提供的，从而可以确认该证书中的公钥确实是合法服务器端提供的。
+
+注：为保证第3步中提到的前提条件，CA的公钥必须要安全地转交给客户端（CA根证书必须先安装在客户端）  
+因此，CA的公钥一般来说由浏览器开发商内置在浏览器的内部。于是，该前提条件在各种信任机制上，基本保证成立。
 
 ## HSTS
-> HTTP Strict Transport Security 强制让客户端使用HTTPS进行通信
+> HTTP `Strict Transport Security` 强制让客户端使用HTTPS进行通信 
+
+通常能在请求的 Response 的 Header 中看到 `Strict-Transport-Security: max-age=`	
+
+> [MDN HSTS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security)
+
+************************
 
 # CORS
 > 跨域
@@ -172,4 +209,3 @@ HTTP协议主要的版本有3个，分别是HTTP/1.0、HTTP/1.1和HTTP/2
 > [mozilla CORS](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Access_control_CORS)
 > [阮一峰 跨域资源共享 CORS 详解](http://www.ruanyifeng.com/blog/2016/04/cors.html)
 > [CORS详解.md](https://github.com/hstarorg/HstarDoc/blob/master/%E5%89%8D%E7%AB%AF%E7%9B%B8%E5%85%B3/CORS%E8%AF%A6%E8%A7%A3.md)
-

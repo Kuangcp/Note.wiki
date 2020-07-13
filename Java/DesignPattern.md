@@ -4,11 +4,10 @@ date: 2018-12-20 10:43:55
 tags: 
     - 设计模式
 categories: 
-    - 基础
 ---
 
 **目录 start**
- 
+
 1. [软件设计的一些原则](#软件设计的一些原则)
     1. [思维原则](#思维原则)
         1. [奥卡姆剃刀原理](#奥卡姆剃刀原理)
@@ -19,7 +18,7 @@ categories:
         1. [组合优于继承](#组合优于继承)
         1. [查询与命令分离](#查询与命令分离)
         1. [够用原则](#够用原则)
-    1. [面向对象的S.O.L.I.D 原则](#面向对象的solid-原则)
+    1. [面向对象的 S.O.L.I.D 原则](#面向对象的-solid-原则)
         1. [单一职责原则](#单一职责原则)
         1. [里氏代换原则](#里氏代换原则)
         1. [接口隔离原则](#接口隔离原则)
@@ -57,7 +56,7 @@ categories:
     1. [经验之谈](#经验之谈)
     1. [反模式](#反模式)
 
-**目录 end**|_2019-05-08 20:57_|
+**目录 end**|_2020-06-24 02:06_|
 ****************************************
 # 软件设计的一些原则
 
@@ -98,14 +97,13 @@ KISS原则在设计上可能最被推崇的，在家装设计，界面设计，�
 - 多使用组合而不是继承, 但是这个观点是存在一定的争议的, 还是要有度的,合理搭配最为重要
     - 组合就是将原来继承方式中的父类放到子类作为属性?
 
-组合
+> 组合
 1. （对象）组合是一种通过创建一个组合了其它对象的对象，从而获得新功能的复用方法。
 2. 将功能委托给所组合的一个对象，从而获得新功能。
 3. 有些时候也称之为"聚合"（aggregation）或"包容"（containment），尽管有些作者对这些术语赋予了专门的含义
-- [ ] 再度思考
 
-> [参考博客: 组合、委托与继承，面向对象中类之间的基本关系漫游](http://www.cnblogs.com/narutow/p/8117352.html)
-> [参考博客: 优先使用（对象）组合，而非（类）继承](https://www.xuebuyuan.com/1639556.html)
+> [参考: 组合、委托与继承，面向对象中类之间的基本关系漫游](http://www.cnblogs.com/narutow/p/8117352.html)
+> [参考: 优先使用（对象）组合，而非（类）继承](https://www.xuebuyuan.com/1639556.html)
 
 ### 查询与命令分离
 `CQS: Command-Query Separation`
@@ -122,17 +120,17 @@ KISS原则在设计上可能最被推崇的，在家装设计，界面设计，�
     
 *******************
 
-## 面向对象的S.O.L.I.D 原则
-- 一般来说这是面向对象的五大设计原则, Solid 稳定的。
+## 面向对象的 S.O.L.I.D 原则
+一般来说这是面向对象的五大设计原则, Solid(稳定的)
 
-| En  | Zh |
+| | |
 |:----|:----|
-| Single Responsibility Principle | 单一职责原则 
-| Open Closed Principle | 开闭原则
-| Liskov Substitution Principle | 里氏替换
-| Law of Demeter | 迪米特法则
-| Interface Segregation Preciple | 接口隔离原则
-| Dependence Inversion Principle | 依赖倒置原则
+| Single Responsibility Principle   | 单一职责原则 
+| Open Closed Principle             | 开闭原则
+| Liskov Substitution Principle     | 里氏替换
+| Law of Demeter                    | 迪米特法则
+| Interface Segregation Preciple    | 接口隔离原则
+| Dependence Inversion Principle    | 依赖倒置原则
 
 ### 单一职责原则
 `Single Responsibility Principle (SRP)`
@@ -194,7 +192,7 @@ KISS原则在设计上可能最被推崇的，在家装设计，界面设计，�
     - 由方法 M 创建或者实例化的对象；
     - 作为方法 M 的参数的对象。
 
-> [参考博客: 迪米特法则与重构](http://zhangyi.xyz/demeter-law-and-refactoring/)
+> [参考: 迪米特法则与重构](http://zhangyi.xyz/demeter-law-and-refactoring/)
 
 ### 开闭原则
 `Open/Closed Principle (OCP)`
@@ -241,7 +239,8 @@ CCP则让系统的维护者受益。CCP让包尽可能大（CCP原则加入功�
 
 好莱坞原则就是一句话 —— `don’t call us, we’ll call you.`。
 
-意思是，好莱坞的经纪人们不希望你去联系他们，而是他们会在需要的时候来联系你。也就是说，所有的组件都是被动的，所有的组件初始化和调用都由容器负责。组件处在一个容器当中，由容器负责管理。
+在好莱坞，演员和演艺公司建立合约后，只能在家等待，由演艺公司对整个娱乐项目完全控制，演员只能被动式的差使，在需要的环节完成自己的演出。  
+也就是说，所有的组件都是被动的，所有的组件初始化和调用都由容器负责。组件处在一个容器当中，由容器负责管理。
 
 简单的来讲，就是由容器控制程序之间的关系，而非传统实现中，由程序代码直接操控。这也就是所谓“控制反转”的概念所在：
 1. 不创建对象，而是描述创建对象的方式。
@@ -262,7 +261,7 @@ CCP则让系统的维护者受益。CCP让包尽可能大（CCP原则加入功�
     - 耦合：一个软件结构内不同模块之间互连程度的度量
 - 内聚意味着重用和独立，耦合意味着多米诺效应牵一发动全身
 
-> 凝聚>松耦合>重用  [参考博客: 为什么我停止使用Spring?](http://www.jdon.com/forum/messageList.shtml?thread=45977#23144139)
+> 凝聚>松耦合>重用  [参考: 为什么我停止使用Spring?](http://www.jdon.com/forum/messageList.shtml?thread=45977#23144139)
 
 ### 惯例优于配置原则
 `Convention over Configuration（CoC）`
@@ -295,7 +294,7 @@ JavaEE就是一个标准的大集合。每个开发者只需要关注于标准�
 
 诸如组件，分层，面向服务，等等这些概念都是在不同的层次上做抽像和包装，以使得使用者不用关心它的内部实现细节。 说白了还是“高内聚，低耦合”。
 
-> [参考博客: 理论篇：关注点分离(Separation of concerns, SoC)](http://www.cnblogs.com/wenhongyu/p/7992028.html)
+> [参考: 理论篇：关注点分离(Separation of concerns, SoC)](http://www.cnblogs.com/wenhongyu/p/7992028.html)
 
 ### 契约式设计
 `Design by Contract (DbC)`
@@ -340,23 +339,25 @@ DbC的核心思想是对软件系统中的元素之间相互合作以及“责�
     - 这样就把`C->A`变成了`C->D`以及`A->D`，从而打破了循环依赖关系。
 1. 第二种方法是使用`DIP`（依赖倒置原则）和`ISP`（接口分隔原则）设计原则。
 
-***************************************
+************************
 
 # 设计模式
 > `较为全面的教程`: [java design patterns](https://java-design-patterns.com/) |  [菜鸟教程: 设计模式简介](http://www.runoob.com/design-pattern/design-pattern-intro.html)  | [《软件秘笈：设计模式那点事》](https://mubu.com/doc/explore/17351)
+
+> [java-design-patterns](https://github.com/iluwatar/java-design-patterns)
 
 书籍: 
 - 《设计模式之禅 第二版》
 - 《软件秘笈：设计模式那点事》
 
 > [设计模式基础](http://www.cnblogs.com/x-xk/archive/2013/01/21/2864916.html)  
-[参考博客: GoF解释](http://www.baike.com/wiki/GoF)  
-[参考博客: 设计模式专栏](http://blog.csdn.net/column/details/zsxdesignpattern.html)
+[参考: GoF解释](http://www.baike.com/wiki/GoF)  
+[参考: 设计模式专栏](http://blog.csdn.net/column/details/zsxdesignpattern.html)
 
 > [23种经典设计模式UML类图汇总 ](http://blog.csdn.net/u011240877/article/details/45381071)  
-[参考博客: 23种设计模式UML表示形式](http://blog.csdn.net/chen4013874/article/details/51347535)  
-[参考博客: 23中设计模式类图和原理详解](http://blog.csdn.net/tingting256/article/details/52534663) 
-[参考博客: 23种设计模式类图总结 ](http://blog.csdn.net/qq_25827845/article/details/52510803) 
+[参考: 23种设计模式UML表示形式](http://blog.csdn.net/chen4013874/article/details/51347535)  
+[参考: 23中设计模式类图和原理详解](http://blog.csdn.net/tingting256/article/details/52534663) 
+[参考: 23种设计模式类图总结 ](http://blog.csdn.net/qq_25827845/article/details/52510803) 
 
 > [如何正确地使用设计模式？](https://www.zhihu.com/question/23757906)  
 > [设计模式有何不妥，所谓的荼毒体现在哪？](https://www.zhihu.com/question/23757237)
@@ -424,6 +425,7 @@ DbC的核心思想是对软件系统中的元素之间相互合作以及“责�
 结构型设计模式不是对接口和实现进行组合，而是描述了如何对一些对象进行组合，从而实现新功能.
 
 > 适配器模式(**Adapter**)  
+- 原有接口无法适应当前需要，加一个适配器来做兼容
 
 > 桥接模式(**Bridge**)  
 - 将对象的抽象和实现分离，从而可以独立的改变他们。
@@ -432,6 +434,8 @@ DbC的核心思想是对软件系统中的元素之间相互合作以及“责�
 - 它将对象组合成树形结构以表示“部分-整体”
 
 > 代理模式(**Proxy**)  
+- 倾向于从一个代理对象调用真实对象，但是实现上和装饰器模式一样，但是目的不同
+
 > 享元模式(**Flyweight**)  
 - 该模式为共享对象定义了一个结构，强调对象的空间效率，自由共享
 
@@ -474,8 +478,8 @@ DbC的核心思想是对软件系统中的元素之间相互合作以及“责�
 
 - 当某个单例对象中含有不具有并发性的对象 就会发生并发问题, 由于只有一个对象, 为了确保数据一致, 就需要加锁, 这样就带来了严重的性能下降 而Spring是怎么做的呢
     - [参考博客 Spring如何处理线程并发](https://blog.csdn.net/java_fancy/article/details/7439657)
-    - [参考博客: springmvc是单例的，开发的时候会不会影响性能呢？](https://bbs.csdn.net/topics/390873889)
-    - [参考博客: Spring并发访问的线程安全性问题](http://www.xuebuyuan.com/1628190.html) `Controller或者Service层中定义共享对象, 但是使用线程安全对象`
+    - [参考: springmvc是单例的，开发的时候会不会影响性能呢？](https://bbs.csdn.net/topics/390873889)
+    - [参考: Spring并发访问的线程安全性问题](http://www.xuebuyuan.com/1628190.html) `Controller或者Service层中定义共享对象, 但是使用线程安全对象`
 
 ### 建造者模式
 
@@ -495,8 +499,8 @@ DbC的核心思想是对软件系统中的元素之间相互合作以及“责�
 
 ### 策略模式
 > 定义了算法族，分别封装起来，让它们之间可以相互替换，此模式让算法的变化独立于使用算法的用户。  
-[参考博客: 设计模式 ( 十八 ) 策略模式Strategy（对象行为型） ](http://blog.csdn.net/hguisu/article/details/7558249)
-[参考博客: Java消除ifelse](http://www.cnblogs.com/zdd-java/p/6143935.html)
+[参考: 设计模式 ( 十八 ) 策略模式Strategy（对象行为型） ](http://blog.csdn.net/hguisu/article/details/7558249)
+[参考: Java消除ifelse](http://www.cnblogs.com/zdd-java/p/6143935.html)
 
 也就是说将一种需求的多种实现算法分别封装起来, 然后利用多态, 让调用方选择任一实现
 
@@ -549,7 +553,7 @@ DbC的核心思想是对软件系统中的元素之间相互合作以及“责�
 
 ![](https://raw.githubusercontent.com/Kuangcp/ImageRepos/master/Tech/Model/Bridge.png)
 
-*********************
+************************
 
 # 实践
 ## 经验之谈
@@ -557,11 +561,9 @@ DbC的核心思想是对软件系统中的元素之间相互合作以及“责�
 - [一个鸭子游戏引发的设计（多态，继承，抽象，接口，策略者模式）](http://www.cnblogs.com/x-xk/archive/2012/12/21/2823401.html)
 - [不要再盲目的new了！你要学着针对接口编程！（具体方法，Factory，Abstract Factory](www.cnblogs.com/x-xk/archive/2013/01/06/2830742.html)
 
-- [参考博客: 为什么我墙裂建议大家使用枚举来实现单例。](https://mp.weixin.qq.com/s/aGMz1u0Oh4ZHTDBFvgq0lg)
-- [ ] 自己用Java重写一下这个例子, 并做出自己的总结
-
+- [参考: 为什么我墙裂建议大家使用枚举来实现单例。](https://mp.weixin.qq.com/s/aGMz1u0Oh4ZHTDBFvgq0lg)`但是枚举的实现不利于扩展`
 
 ## 反模式
-- 末日金字塔: 多层嵌套
+- 末日金字塔: if while 代码块多层嵌套
 - 继承关系超过3层
 - 父类和子类同名成员属性

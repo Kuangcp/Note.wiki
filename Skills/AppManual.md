@@ -6,7 +6,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [软件使用记事](#软件使用记事)
     1. [包管理](#包管理)
         1. [使用sdkman](#使用sdkman)
@@ -16,18 +16,13 @@ categories:
     1. [网络工具](#网络工具)
         1. [nmap](#nmap)
         1. [whatportis](#whatportis)
-        1. [apache benchmark](#apache-benchmark)
     1. [日常工具](#日常工具)
         1. [图片查看工具](#图片查看工具)
         1. [BaiduPCS](#baidupcs)
         1. [you-get](#you-get)
-        1. [输入法](#输入法)
-            1. [输入引擎](#输入引擎)
-            1. [搜狗输入法](#搜狗输入法)
-            1. [rime](#rime)
-            1. [小小输入法](#小小输入法)
         1. [qgit](#qgit)
-        1. [convert](#convert)
+        1. [ImageMagick](#imagemagick)
+            1. [convert](#convert)
         1. [todo.txt](#todotxt)
             1. [todo.txt-cli](#todotxt-cli)
         1. [termux](#termux)
@@ -39,12 +34,11 @@ categories:
     1. [安全工具](#安全工具)
         1. [gpg](#gpg)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-05-31 21:44_|
 ****************************************
 # 软件使用记事
 ## 包管理
 ### 使用sdkman
-> 但是总会莫名其妙的冒出问题，sdk命令掉线始终连不上网，终端打开巨慢
 
 `安装`
 - 安装sdkman `curl -s "https://get.sdkman.io" | bash` 遇到提示zip 就是需要安装zip `sudo apt install zip` 然后重新执行命令
@@ -92,12 +86,6 @@ categories:
 ### whatportis
 > whatportis 是一款可以通过服务查询默认端口，或者是通过端口查询默认服务的工具
 
-### apache benchmark
-> 压力测试工具
-
-- 测试本机超过100连接报错 104: 
-    - [Blog:解决问题](http://www.cnblogs.com/archoncap/p/5883723.html)
-
 ************************************
 ## 日常工具
 ### 图片查看工具
@@ -115,30 +103,15 @@ categories:
 
 而对于有弹幕的网站，比如 B 站，还可以将弹幕下载回来
 
-### 输入法
-#### 输入引擎
-> fcitx ibus ...
-
-> [wiki: fcitx](https://wiki.archlinux.org/index.php/Fcitx_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87))
-
-#### 搜狗输入法
-
-- Ctrl Alt B 显示/关闭 特殊字符面板
-
-#### rime
-- [rime](http://rime.im/) 
-
-#### 小小输入法
-[小小输入法在Deepin上的使用](https://bbs.deepin.org/forum.php?mod=viewthread&tid=138500&highlight=%E5%B0%8F%E5%B0%8F%E8%BE%93%E5%85%A5%E6%B3%95)
-
 ### qgit
 - git查看仓库的命令行式图形化界面
 
 ***********************************
-### convert
-> 注意 该软件是按后缀来识别图像文件格式的... 所以 jpeg 可以直接改成 jpg 用
+### ImageMagick
+1. display 
 
-- [参考博客](http://blog.csdn.net/mybelief321/article/details/9969949)
+#### convert
+> convert between image formats as well as resize an image, blur, crop, despeckle, dither, draw on, flip, join, re-sample, and much more
 
 - 将图片转换成指定大小 这是保持比例的 `convert -resize 600X600 src.jpg dst.jpg` 中间是字母X
     - 如果不保持比例，就在宽高后加上感叹号 
@@ -156,7 +129,10 @@ _批量修改_
 1. x/y 得到比例 在 原图中裁剪出同样比例的图片 (Viewnior就很好用)
 1. 将裁剪出来的图片转换指定大小 `convert -resize xXy src.jpg dst.jpg`
 
+-  转PDF `convert origin1.jpg origin2.jpg target.pdf`
+
 ***********************************************
+
 ### todo.txt
 > [官网](http://todotxt.org/) 一个简约的 TODO 软件
 
@@ -168,9 +144,15 @@ _批量修改_
 ### termux
 > [wiki FAQ](https://wiki.termux.com/wiki/FAQ)
 
-> [参考博客: Hello，Termux](https://tonybai.com/2017/11/09/hello-termux/)
-> [参考博客: Termux：让Android手机摇身一变成为高级Linux终端](https://www.asmodeus.cn/archives/769)
-******************************
+> [参考: Hello，Termux](https://tonybai.com/2017/11/09/hello-termux/)
+> [参考: Termux：让Android手机摇身一变成为高级Linux终端](https://www.asmodeus.cn/archives/769)
+
+- 开启ssh服务 pkg install openssh 对应端口默认 8022
+
+> [a shell](https://holzschu.github.io/a-Shell_iOS/) `IOS13`
+
+************************
+
 ## IDE
 ### Idea
 > [详细内容](/Java/Tool/IDEA.md)
@@ -178,15 +160,18 @@ _批量修改_
 ### Eclipse
 > [详细内容](/Java/Tool/Eclipse.md)
 
-***********************************************
+
+************************
+
 ## 绘图工具
 ### 思维导图
-> [参考博客: 这 7 款开源思维导图工具真的很神奇](https://blog.csdn.net/zuochao_2013/article/details/68928381)
+> [参考: 这 7 款开源思维导图工具真的很神奇](https://blog.csdn.net/zuochao_2013/article/details/68928381)
 
 1. [processon](https://www.processon.com/)`免费额度比较小, 但是使用很方便`
 
 1. [百度脑图在线版](https://github.com/fex-team/kityminder)
     - [百度脑图客户端](https://github.com/NaoTu/DesktopNaotu)
+    - vscode-mindmap 百度脑图VSCode插件版
 
 1. [my-mind](https://github.com/ondras/my-mind)`简单轻巧`
 1. FreeMind 

@@ -8,7 +8,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Docker](#docker)
     1. [简介](#简介)
     1. [个人理解](#个人理解)
@@ -16,11 +16,11 @@ categories:
 1. [安装与卸载](#安装与卸载)
     1. [Linux](#linux)
         1. [安装包安装](#安装包安装)
+        1. [不加sudo执行docker命令](#不加sudo执行docker命令)
         1. [Ubuntu](#ubuntu)
         1. [Debian](#debian)
         1. [Centos](#centos)
         1. [Arch](#arch)
-        1. [不加sudo执行docker命令](#不加sudo执行docker命令)
     1. [Windows](#windows)
 1. [基础管理](#基础管理)
     1. [镜像仓库](#镜像仓库)
@@ -40,7 +40,9 @@ categories:
     1. [数据卷容器](#数据卷容器)
 1. [容器编排](#容器编排)
     1. [Docker-Compose](#docker-compose)
-        1. [安装](#安装)
+        1. [配置文件](#配置文件)
+        1. [使用命令](#使用命令)
+        1. [Tips](#tips)
     1. [Docker-Machine](#docker-machine)
     1. [Docker-Swarm](#docker-swarm)
 1. [网络](#网络)
@@ -51,9 +53,8 @@ categories:
     1. [跨主机容器通信](#跨主机容器通信)
         1. [overlay](#overlay)
 1. [Dockerfile](#dockerfile)
-    1. [dockerignore文件的使用](#dockerignore文件的使用)
 
-**目录 end**|_2019-05-07 09:32_|
+**目录 end**|_2020-05-23 17:52_|
 ****************************************
 # Docker
 > [Official Doc](https://docs.docker.com/) | [docker-cn](www.docker-cn.com)`Docker中国`
@@ -63,8 +64,7 @@ categories:
 - [Gitbook: docker 从入门到实践](https://yeasy.gitbooks.io/docker_practice/content/)
 
 ## 简介
-- `Docker 是一个开源的应用容器引擎` 理解为加强版虚拟机
-- 让开发者可以打包他们的应用以及依赖包到一个可移植的容器中，然后发布到任何流行的 Linux 机器上，也可以实现虚拟化。容器是完全使用沙箱机制，相互之间不会有任何接口。
+> `Docker 是一个开源的应用容器引擎` 理解为轻量版虚拟机(不模拟硬件层)
 
 ## 个人理解
 - docker中的容器是动态的，随时创建和销毁，只有镜像是持久化的
@@ -78,10 +78,14 @@ categories:
     - 非官方的例如阿里 `registry.cn-hangzhou.aliyuncs.com/myth/jdk8:alpine` jdk8是镜像名，前面的是仓库地址
 
 ## 学习资源
-- [PMD: player with docker](https://labs.play-with-docker.com/)`啥都不说了, 直接干`
+- [PMD: player with docker](https://labs.play-with-docker.com/)`线上练习Docker环境`
+- [docker-slim](https://github.com/docker-slim/docker-slim)`镜像瘦身`
+- [ ] todo [Use multi-stage builds](https://docs.docker.com/develop/develop-images/multistage-build/) `17.05+`
+
+
+************************
 
 > [码云上Docke相关资源](https://gitee.com/explore/starred?lang=Docker)
-
 - [docker-training 开源项目](https://gitee.com/dockerf/docker-training)
     - [第二课](https://gitee.com/dockerf/second)
 - [Dockerfile集锦](https://gitee.com/kennylee/docker)
@@ -93,16 +97,18 @@ categories:
 > [docker资源汇总 ](http://www.open-open.com/lib/view/open1443075440623.html)
 > [简述 Docker](http://www.importnew.com/24658.html)
 
-- [ ] todo [Use multi-stage builds](https://docs.docker.com/develop/develop-images/multistage-build/) `17.05+`
 
 ***************************************
 # 安装与卸载
 > [daocloud安装帮助](http://get.daocloud.io/#install-docker) | [Docker 加速器](http://guide.daocloud.io/dcs/daocloud-9153151.html)
 
+> [中科大Docker仓库镜像源](https://lug.ustc.edu.cn/wiki/mirrors/help/docker)
+
 ## Linux
 > [Official doc](https://docs.docker.com/install/linux/docker-ce/) `所有的发行版`
 
-> docker.io 是旧版本 现在新的Docker分为 docker-ce  docker-ee
+> docker.io 是旧版本 现在新的Docker分为 docker-ce  docker-ee  
+> 注意 Deepin上 如果通过 apt 去安装 docker-compose 它会把 docker-ce 卸掉, 装旧的 docker.io 
 
 ### 安装包安装
 > [官方文件地址](https://download.docker.com/linux/)
@@ -114,6 +120,13 @@ categories:
     - `这两种方式装的是同一个版本号` 
     - 双击或者`sudo dpkg -i deb文件`
     - 测试安装成功 `sudo docker run hello-world`
+
+### 不加sudo执行docker命令
+> [官方文档](https://docs.docker.com/install/linux/linux-postinstall/#manage-docker-as-a-non-root-user)
+
+- 如果没有docker组，添加组 `sudo groupadd docker `
+- 将当前用户加入用户组 `sudo gpasswd -a $USER docker`
+- 然后重新注销登录，或者退出会话重新登录即可
 
 ### Ubuntu
 - [Official: Ubuntu安装最新版](https://docs.docker.com/install/linux/docker-ce/ubuntu/#install-docker-ce-1)
@@ -140,23 +153,6 @@ categories:
 
 > [使用清华大学镜像源安装](https://mirrors.tuna.tsinghua.edu.cn/help/docker-ce/)
 
-> 使用阿里云镜像源
-1. curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/debian/gpg | sudo apt-key add -
-1. sudo add-apt-repository \
-    "deb [arch=amd64] https://mirrors.aliyun.com/docker-ce/linux/debian \
-    $(lsb_release -cs) stable"
-
-> 1. 特别注意 `lsb_release -cs` 命令的执行结果, 本应该获取到的是发行代号 jessie stretch 等等, 但是Deepin15.8执行结果是 unstable ...
-> 1. 所以要手动添加 或修改为 jessie `deb [arch=amd64] https://mirrors.aliyun.com/docker-ce/linux/debian jessie stable`
-
-**********************
-
-> 使用官方源
-1. curl -fsSL https://download.docker.com/linux/debian/gpg | sudo apt-key add -
-1. sudo add-apt-repository \
-   "deb [arch=amd64] https://download.docker.com/linux/debian \
-    $(lsb_release -cs) stable"
-
 ### Centos
 - `sudo yum install docker`
     - Ubuntu的话,Docker没有启动, 只要一执行Docker相关命令就会自动启动, 但是Centos要手动启动
@@ -165,12 +161,7 @@ categories:
 ### Arch
 - `pacman -S docker`
 
-### 不加sudo执行docker命令
-> [官方文档](https://docs.docker.com/install/linux/linux-postinstall/#manage-docker-as-a-non-root-user)
-
-- 如果没有docker组，添加组 `sudo groupadd docker `
-- 将当前用户加入用户组 `sudo gpasswd -a $USER docker`
-- 然后重新注销登录，或者退出会话重新登录即可
+************************
 
 ## Windows
 > Windows上本质是用了VirtualBox创建虚拟机来跑Docker, 屎一般的体验, 然而Win10的WSL因为不能模拟aufs 以及 cgroup 所以能装不能用  
@@ -184,6 +175,9 @@ categories:
 
 # 基础管理
 > docker 所有的数据默认存储在 `/var/lib/docker`
+
+> [ctop](https://github.com/bcicen/ctop)`Top-like interface for container metrics`  
+> [lazydocker](https://github.com/jesseduffield/lazydocker)  
 
 ## 镜像仓库
 > 默认的DockerHub因为在国外所以网络不太稳定
@@ -342,7 +336,7 @@ _登录镜像仓库_
     - `-t` 容器启动后进入其命令行
     - `-v` 将本地文件夹建立映射到容器内 `-v 本机:容器`
     - `-p` 端口映射左本机右容器：`-p 44:22`主机容器端口相同就：`-p 22` 将容器所有EXPOSE的端口映射到宿主机随机端口`-P`
-    - `-f` 文件？
+        - 绑定udp端口 `-p 44:22/udp`
     - `--env name="tanky"` 设置环境变量
     - `--cpu-shares` 设置CPU的相对权重，只在link之间容器的权重比例
     - `--cpuset-cpus` 限制只能运行在某标号的CPU上
@@ -353,6 +347,8 @@ _登录镜像仓库_
     - `--restart=always` 设置该容器随dokcer 服务自启动
     - `--hostname 容器hostname` 指定容器的hostname
 
+`-e TZ="Asia/Shanghai" -v /etc/localtime:/etc/localtime:ro`
+
 #### 资源限制
 
 > **`内存限制`**
@@ -360,7 +356,7 @@ _登录镜像仓库_
 - 配置交换内存不受限制 `--memory-swap -1`
     - 不配置该项 或者 该项小于 --memory 则都是采用默认值, --memory 的两倍
 
-> [参考博客: Docker 资源限制之内存](https://blog.opskumu.com/docker-memory-limit.html)
+> [参考: Docker 资源限制之内存](https://blog.opskumu.com/docker-memory-limit.html)
 
 ### exec
 - 登录容器：
@@ -399,7 +395,7 @@ _登录镜像仓库_
 
 # 数据卷
 > [Docker 中管理数据](http://www.open-open.com/lib/view/open1403571027233.html)
-> [参考博客: 给一个正在运行的Docker容器动态添加Volume](http://www.open-open.com/lib/view/open1421996521062.html)
+> [参考: 给一个正在运行的Docker容器动态添加Volume](http://www.open-open.com/lib/view/open1421996521062.html)
 
 - 数据卷是一个可供容器使用的特殊目录，它将宿主机操作系统目录映射进容器 类似于 mount操作
     - 数据卷可以在容器之间共享重用
@@ -409,6 +405,8 @@ _登录镜像仓库_
 
 - `docker run -v dir:dir[:ro]` 一般是创建容器时使用，和-p类似可以多个，左本机右容器 默认rw权限可以指定 ro只读
     - 可以将一个文件挂载为数据卷，但是文件夹更好，文件可能会有问题出现
+
+- 挂载宿主机时区及时间 `/etc/localtime:/etc/localtime`
 
 ## 数据卷容器
 - `docker run -it -v /test --name data ubuntu ` 运行一个挂载了数据卷的容器
@@ -431,18 +429,58 @@ _登录镜像仓库_
 
 # 容器编排
 ## Docker-Compose
-> 声明式环境，管理多容器， 并处理好相关资源的关系
+> [Official](https://docs.docker.com/compose/)
 
-> 案例 [1](https://github.com/fecshop/yii2_fecshop_docker/blob/master/docker-compose.yml)
+声明式环境，管理多容器， 并处理好相关资源的关系
 
-### 安装
-> [Official Doc](https://docs.docker.com/compose/install/)
+> [Demo: 开源电商平台](https://github.com/fecshop/yii2_fecshop_docker/blob/master/docker-compose.yml)
+> [Demo: 安装 Kafka](http://www.cnblogs.com/xuxinkun/p/5473952.html)
 
-1. `sudo curl -L "https://github.com/docker/compose/releases/download/1.24.0/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose`
-1. `sudo chmod +x /usr/local/bin/docker-compose`
-1. `sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose`
+- [安装](https://docs.docker.com/compose/install/)
+    - 最简单: `sudo pip install docker-compose`
 
-***********
+### 配置文件
+> 一个配置文件就表示了一组容器, 以及相关的网络,文件等配置, docker-compose 都是基于该配置文件进行基本命令操作  
+> 语法上和 docker run 基本一致, 只不过以 yml 形式配置而已
+
+```yml
+version: "2.1"
+services:
+  zookeeper:
+    image: ${IMAGE_NAME:-defaultImage}
+    expose:
+      - "6666"
+    ports:
+      - "6666:6666"
+    volumes:
+      - /etc/localtime:/etc/localtime
+    command: ./bin/start.sh
+    links:
+        - "mysql:mysql"
+    environment:
+      - NAME=who
+```
+
+### 使用命令
+> 必须要在 docker-compose.yml 文件目录下执行
+
+- help
+- up          # 自动完成构建镜像，`创建`服务，启动服务，并关联服务等操作, `-d` 后台执行
+- down        # 停止并`删除`该服务的所有容器, 移除网络, `-v` 移除挂载的volume
+- start       # 启动存在的服务 
+- stop        # 停止
+- restart     # 重启项目中服务
+- exec        # 进入指定容器
+- image       # 列出 Compose 文件中包含的镜像
+- kill [SERVICE...]
+- pause [SERVICE...]
+- unpause [SERVICE...]
+- ps          # 列出项目中所有容器
+
+### Tips
+> yml所在的目录名会作为容器名的前缀
+
+************************
 
 ## Docker-Machine
 > 创建一个docker集群环境 [官方文档安装](https://docs.docker.com/machine/install-machine)
@@ -477,8 +515,6 @@ Error with pre-create check: "This computer doesn't have VT-X/AMD-v enabled. Ena
     - 也就是说能容纳 2的16次幂 -2 个容器 (65534), 容器创建时会依次分配ip
 
 > 注意: 此方式下容器之间是互通的, 通常使用的 `--link containerName:aliasName` 也只不过是在 /etc/hosts 文件中添加了容器的 dns 而已
-
-- [ ] 验证
 
 > 特别容易出现锁，一个没有启动，其他的都启动不了 尝试？ `sudo service docker restart`
 
@@ -524,11 +560,8 @@ Error with pre-create check: "This computer doesn't have VT-X/AMD-v enabled. Ena
 ## 跨主机容器通信
 
 ### overlay
-> [参考博客: DOCKER的内置OVERLAY网络](http://dockone.io/article/2717)
+> [参考: DOCKER的内置OVERLAY网络](http://dockone.io/article/2717)
 
 ***********************
 # Dockerfile
 >[Dockerfile文件学习](/Linux/Container/DockerFile.md)
-
-## dockerignore文件的使用
-- .dockerignore文件是依据 Go 的 PathMatch 规范来的，使用和.gitignore类似

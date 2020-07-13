@@ -8,7 +8,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Spring](#spring)
     1. [配置使用](#配置使用)
         1. [通过构建工具](#通过构建工具)
@@ -32,7 +32,7 @@ categories:
         1. [ReflectionUtils](#reflectionutils)
 1. [Web开发的最佳实践](#web开发的最佳实践)
 
-**目录 end**|_2019-05-13 18:47_|
+**目录 end**|_2020-04-27 23:42_|
 ****************************************
 # Spring
 > [Spring官网](https://spring.io/) | [spring4all社区](http://www.spring4all.com/)
@@ -107,7 +107,7 @@ _其他,可选_
 - bean扫描
     - ComponentScan 扫描指定包下Spring注解的类
 
-> [参考博客: Why field injection is evil](http://olivergierke.de/2013/11/why-field-injection-is-evil/)
+> [参考: Why field injection is evil](http://olivergierke.de/2013/11/why-field-injection-is-evil/)
 ***********************
 ###  xml方式
 - 只用到bean的头，主要配置内容：`<bean><property></property></bean>`
@@ -180,12 +180,10 @@ _其他,可选_
 
 # 基础
 ## 生命周期
-@PreDestroy  
-@PostConstruct
+- @PreDestroy  
+- @PostConstruct
 
-- [ ] 完善
-
-********
+************************
 
 ##  IOC/DI 控制反转
 - DI 译为依赖注入 所有的bean都在IOC容器中（单例的）多例的不在该容器中进行管理
@@ -210,16 +208,14 @@ _其他,可选_
     }
 ```
 
-- [ ] look up 方法注入
-
 *****************
 ## Scheduling
 > [Official Doc](https://docs.spring.io/spring-framework/docs/current/spring-framework-reference/integration.html#scheduling)
 
-> [参考博客: The @Scheduled Annotation in Spring](https://www.baeldung.com/spring-scheduled-tasks)  
-> [参考博客: Spring Scheduler的使用与坑](http://qinghua.github.io/spring-scheduler/)
-> [参考博客: [Spring]支持注解的Spring调度器](https://www.cnblogs.com/jingmoxukong/p/5825806.html#%E5%AE%8C%E6%95%B4%E8%8C%83%E4%BE%8B)
-> [参考博客: spring scheduled的动态线程池调度和任务进度的监控](https://blog.csdn.net/yyx1025988443/article/details/78698046)
+> [参考: The @Scheduled Annotation in Spring](https://www.baeldung.com/spring-scheduled-tasks)  
+> [参考: Spring Scheduler的使用与坑](http://qinghua.github.io/spring-scheduler/)
+> [参考: [Spring]支持注解的Spring调度器](https://www.cnblogs.com/jingmoxukong/p/5825806.html#%E5%AE%8C%E6%95%B4%E8%8C%83%E4%BE%8B)
+> [参考: spring scheduled的动态线程池调度和任务进度的监控](https://blog.csdn.net/yyx1025988443/article/details/78698046)
 
 其主体是 TaskExecutor 和 TaskScheduler 组成的, 也就是调度和执行
 
@@ -236,7 +232,7 @@ _其他,可选_
 异步事件处理
 - 类上 @EnableAsync 方法上 @Async 并指定配置的线程池名字
 
-> [参考博客: spring线程池(同步、异步）](http://www.cnblogs.com/duanxz/p/9435343.html)
+> [参考: spring线程池(同步、异步）](http://www.cnblogs.com/duanxz/p/9435343.html)
 
 ## Websocket
 ### maven配置
@@ -253,7 +249,6 @@ _其他,可选_
      <version>${spring.version}</version>
    </dependency>
 ```
-- [ ] Spring方式, 现在用boot用多了, 都忘了怎么配置Spring了
 
 ## Utils
 ### ReflectionUtils
@@ -264,3 +259,6 @@ _其他,可选_
 
 - 使用AOP来简化开发MVC的代码
 - 繁杂的代码如何简化
+
+# Tips
+- 不要对有@Configuration注解的配置类进行Field级的依赖注入 否则容易引发循环依赖 [Spring循环依赖问题分析](https://blog.mythsman.com/post/5d838c7c2db8a452e9b7082c/)

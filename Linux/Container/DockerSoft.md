@@ -8,7 +8,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Docker容器化应用](#docker容器化应用)
     1. [个人镜像](#个人镜像)
     1. [Linux发行版](#linux发行版)
@@ -38,8 +38,9 @@ categories:
     1. [博客](#博客)
     1. [在线IDE](#在线ide)
     1. [图形化管理工具](#图形化管理工具)
+1. [运行图形化应用](#运行图形化应用)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-04-30 14:20_|
 ****************************************
 # Docker容器化应用
 > [https://docs.docker.com/samples/](https://docs.docker.com/samples/)  
@@ -49,6 +50,7 @@ categories:
 - [Official: registry](https://hub.docker.com/_/registry/)
 
 > [如何创建尽可能小的Docker容器教程](http://www.open-open.com/lib/view/open1419760974078.html)
+> [参考: 一次 Docker 容器内大量僵死进程排查分析](https://juejin.im/post/5e0002adf265da33dc7a3a1f?from=singlemessage)  
 
 ## 个人镜像
 `百度云`
@@ -119,10 +121,10 @@ categories:
 - Java7 `docker pull java:7u121-jdk-alpine`
 - Java8 `docker pull frolvlad/alpine-java:jdk8.202.08-slim`
 
-> [参考博客: Java和Docker限制的那些事儿](http://www.techug.com/post/java-and-docker-memory-limits.html)`描述了一个天坑`
+> [参考: Java和Docker限制的那些事儿](http://www.techug.com/post/java-and-docker-memory-limits.html)`描述了一个天坑`
 
 #### Jib
-> [参考博客: GOOGLE JIB](https://my.oschina.net/u/3666671/blog/1845065) | [Github:jib](https://github.com/GoogleContainerTools/jib)
+> [参考: GOOGLE JIB](https://my.oschina.net/u/3666671/blog/1845065) | [Github:jib](https://github.com/GoogleContainerTools/jib)
 
 ### Node
 - [Official](https://hub.docker.com/_/node/)
@@ -144,12 +146,17 @@ categories:
 - [Docker hub: Mysql](https://hub.docker.com/_/mysql/)
 
 - 简单启动 `docker run --name some-mysql -p 3360:3306 -e MYSQL_ROOT_PASSWORD=my-secret-pw -d mysql:tag`
-    - 默认配置文件是 `/etc/mysql/conf.d/docker.cnf`
+    - 容器中默认配置文件为 `/etc/mysql/conf.d/docker.cnf`
 
-- 挂载自定义配置文件 主要是配置编码 以及设定时区
+- 或者挂载自定义配置文件 主要是配置编码 以及设定时区
     - `docker run --name mysql-5.7 -v 配置文件目录:/etc/mysql/conf.d  -e MYSQL_ROOT_PASSWORD=mythos1104 -e TZ=Asia/Shanghai -p 3360:3306 -d mysql:5.7`
 
-- 连接`mysql -h 127.0.0.1 -P 3360 -uroot -pmythos1104`
+- 连接 `mysql -h 127.0.0.1 -P 3360 -uroot -pmythos1104`
+
+> 最简单方式, 前提是已经安装好 docker-compose
+
+1. [Github](https://github.com/Kuangcp/DockerfileList/tree/master/docker-compose/mysql)`克隆项目,在该目录下执行命令`
+    - `docker-compose up -d` 既可创建 正确时区, utf8编码的数据库 
 
 ### MongoDB
 > [Official](https://hub.docker.com/_/mongo/)
@@ -157,16 +164,15 @@ categories:
 ### Redis
 > [Official](https://hub.docker.com/_/redis/)
 
-- 获取镜像：`docker pull redis ` 如果使用`redis:alpine`镜像可以更小
-- 运行默认配置的容器：`docker run --name test-redis -d redis`
-- 使用本地配置文件启动redis容器
-- `sudo docker run -v /myredis/conf/redis.conf:/usr/local/etc/redis/redis.conf --name myredis redis redis-server /usr/local/etc/redis/redis.conf`
-- port-redis容器的端口映射：`sudo docker run -d -p 6379:6379 --name port-redis redis` 左本机右容器
+1. 获取镜像：`docker pull redis ` 使用 `docker pull redis:alpine` 镜像可以更小
+1. 运行默认配置的容器：`docker run --name test-redis -d redis`
+1. 或者 使用本地配置文件启动redis容器
+    - `sudo docker run -v /myredis/conf/redis.conf:/usr/local/etc/redis/redis.conf --name myredis redis redis-server /usr/local/etc/redis/redis.conf`
 
 *****************************************
 ## 持续集成
 
-> [参考博客: 如何Docker化端到端验收测试](https://www.tuicool.com/articles/YZJzAzF)
+> [参考: 如何Docker化端到端验收测试](https://www.tuicool.com/articles/YZJzAzF)
 ### flow.ci
 - [flow.ci](https://github.com/flowci/docker) 可以学习compose
 
@@ -227,7 +233,7 @@ categories:
 
 ## 博客
 
-> [参考博客: 使用Docker 实现微服务并搭建博客，一文全掌握。 ](https://mp.weixin.qq.com/s?__biz=MzI3NzE0NjcwMg==&mid=2650121506&idx=1&sn=39e3ba8c5d9698bbfb8acfc6b7e772bf&chksm=f36bb803c41c3115371b69cbd1e626fcaf5a85c7034f96fe495cfbf6dc1630a42dfdd6e342da&mpshare=1&scene=1&srcid=06219wgtCPJNvZP66ccQXRCj#rd)
+> [参考: 使用Docker 实现微服务并搭建博客，一文全掌握。 ](https://mp.weixin.qq.com/s?__biz=MzI3NzE0NjcwMg==&mid=2650121506&idx=1&sn=39e3ba8c5d9698bbfb8acfc6b7e772bf&chksm=f36bb803c41c3115371b69cbd1e626fcaf5a85c7034f96fe495cfbf6dc1630a42dfdd6e342da&mpshare=1&scene=1&srcid=06219wgtCPJNvZP66ccQXRCj#rd)
 
 ************************
 
@@ -243,3 +249,7 @@ categories:
 - DockerUI
 - [Portainer](https://github.com/portainer/portainer)
 
+# 运行图形化应用
+> [Github Topic](https://github.com/search?p=4&q=docker+desktop&type=Repositories&utf8=%E2%9C%93)
+> [Running GUI apps with Docker](https://www.tuicool.com/articles/ayIzI3)
+https://www.cnblogs.com/larva-zhh/p/10531824.html

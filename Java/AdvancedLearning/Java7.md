@@ -2,15 +2,12 @@
 title: Java7
 date: 2018-11-21 10:56:52
 tags: 
-    - 基础
 categories: 
     - Java
 ---
 
 **目录 start**
- 
-1. [Java5](#java5)
-1. [Java6](#java6)
+
 1. [Java7](#java7)
     1. [异常处理](#异常处理)
     1. [TWR](#twr)
@@ -19,16 +16,10 @@ categories:
         1. [文件系统 I/O](#文件系统-io)
         1. [异步 I/O](#异步-io)
 
-**目录 end**|_2019-04-19 18:07_|
+**目录 end**|_2020-07-05 16:28_|
 ****************************************
 
-> [参考博客: JDK各个版本比较 JDK5~JDK10](https://blog.csdn.net/tieselingzhi/article/details/79764048s)
-
-# Java5 
-- [ ] complete 
-
-# Java6
-- [ ] complete
+> [参考: JDK各个版本比较 JDK5~JDK10](https://blog.csdn.net/tieselingzhi/article/details/79764048s)
 
 # Java7
 - [Official: Java 7 API](https://docs.oracle.com/javase/7/docs/api/)

@@ -8,7 +8,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [遇到的常见问题](#遇到的常见问题)
     1. [软件问题](#软件问题)
         1. [命令找不到](#命令找不到)
@@ -24,9 +24,9 @@ categories:
         1. [Ubuntu与Windows10时间相差8小时的解决](#ubuntu与windows10时间相差8小时的解决)
         1. [终端开启慢](#终端开启慢)
     1. [数据问题](#数据问题)
-        1. [笔记本突然断电导致开机报错](#笔记本突然断电导致开机报错)
+        1. [突然断电](#突然断电)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-05-17 16:13_|
 ****************************************
 # 遇到的常见问题
 
@@ -38,7 +38,7 @@ categories:
 > Linux上的报错, 提示说找不到共享库 | [参考解决方式 ](http://www.cnblogs.com/Anker/p/3209876.html)
 
 ### 终端响铃
-> [参考博客: Linux中关闭响铃](https://blog.csdn.net/u010691256/article/details/9048729)
+> [参考: Linux中关闭响铃](https://blog.csdn.net/u010691256/article/details/9048729)
 
 1. 临时关闭：`rmmod pcspkr` 临时开启：`modprobe pcspkr`
 1. 编辑 `/etc/inputrc`，找到`#set bell-style none`这一行，去掉前面的注释符号
@@ -63,6 +63,8 @@ categories:
 - 输入法没有显示打字窗口
     - 直接杀掉 sogou-qimpanel 然后点击图标进行启动
 
+- [ ] 部分终端(Qterminal)无法输入中文
+
 ### Flash
 - 点击[官网下载地址](https://get.adobe.com/cn/flashplayer/)下载,然后解压,
 - 将文件复制进火狐插件目录:`sudo cp libflashplayer.so  /usr/lib64/mozilla/plugins`
@@ -83,7 +85,7 @@ categories:
 > [Bumblebee ](https://wiki.archlinux.org/index.php/Bumblebee_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87))  
 
 大多数笔记本都是 Intel集显和 Nvidia 或者 AMD 双显卡, 双显卡的管理就成了问题(指的是Linux下)
-> [参考博客: 使用 Bumblebee 控制 NVIDIA 双显卡](https://www.cnblogs.com/congbo/archive/2012/09/12/2682105.html)
+> [参考: 使用 Bumblebee 控制 NVIDIA 双显卡](https://www.cnblogs.com/congbo/archive/2012/09/12/2682105.html)
 
 
 
@@ -105,9 +107,21 @@ categories:
 *********************************************
 
 ## 数据问题
-### 笔记本突然断电导致开机报错
-> 报错信息: fsck exited with status code 4
+### 突然断电
+> 开机报错信息: fsck exited with status code 4
 
-1. 根据报错提示的分区, 进行修复, 由于我的Linux是ext3文件系统
+1. 根据报错提示的分区, 进行修复, 由于我的Linux是ext3文件系统 ext4 则是 `fsck.ext4`
 1. `fsck.ext3 -y /dev/sda9` **分区根据实际情况**
 1. 完成后重启即可
+
+************************
+
+> 导致了 Git 仓库都损坏了 `fatal: loose object`  
+
+ZSH: corrupt history file
+
+```shell
+mv .zsh_history .zsh_history_bad
+strings .zsh_history_bad > .zsh_history
+fc -R .zsh_history
+```

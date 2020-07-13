@@ -3,12 +3,13 @@ title: Gradle进阶
 date: 2018-12-11 21:29:29
 tags: 
     - Gradle
+    - Advanced
 categories: 
     - Java
 ---
 
 **目录 start**
- 
+
 1. [Gradle进阶知识](#gradle进阶知识)
     1. [Gradle 使用和配置](#gradle-使用和配置)
         1. [主配置目录](#主配置目录)
@@ -35,7 +36,7 @@ categories:
         1. [下载安装和配置](#下载安装和配置)
 1. [发布自己的构件](#发布自己的构件)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-06-04 19:41_|
 ****************************************
 # Gradle进阶知识
 > [gradle api ](https://docs.gradle.org/4.9/dsl/org.gradle.api.Project.html) `所有{}结构 以及配置`

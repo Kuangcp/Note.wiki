@@ -8,7 +8,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [文本编辑器](#文本编辑器)
     1. [Ghex](#ghex)
     1. [Kate](#kate)
@@ -26,8 +26,10 @@ categories:
         1. [实践](#实践)
     1. [Atom](#atom)
     1. [Gedit](#gedit)
+    1. [MousePad](#mousepad)
+    1. [Xed](#xed)
     1. [小书匠](#小书匠)
-    1. [Moeditor|Typora|CuteMarkEd](#moeditor|typora|cutemarked)
+    1. [Moeditor/Typora/CuteMarkEd](#moeditortyporacutemarked)
     1. [Cmd](#cmd)
 1. [终端中的文本编辑器](#终端中的文本编辑器)
     1. [Vi/Vim](#vivim)
@@ -36,25 +38,28 @@ categories:
     1. [fte-terminal](#fte-terminal)
     1. [在线编辑器](#在线编辑器)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-05-30 10:49_|
 ****************************************
 # 文本编辑器
 ## Ghex
 - 十六进制文件编辑器
 
-************************************
+************************
+
 ## Kate
 > [Official site](https://kate-editor.org/) 相关: KWrite(Kate的轻量版)
  
 - [安装markdown预览插件](https://github.com/antonizoon/kate-markdown)
 - 码Python也挺方便，也有常用快捷键，自动提示，终端整合，而且是自动切目录
 
-*********************************
+
+************************
 
 ## Geany
 - 码C 编译方便 有Ctag辅助
 
-*********************************
+************************
+
 ## scite
 > 简洁的编辑器，可配置挺多，打开速度快
 
@@ -81,6 +86,8 @@ _个人配置_
 ## Sublime 
 > [常用配置](https://segmentfault.com/a/1190000002596724)
 
+- 直接下载压缩包 `wget https://download.sublimetext.com/sublime_text_3_build_3211_x64.tar.bz2`
+
 - 如果出现小bug，就直接删除 ～/.config 下的 sublime文件夹注意注册证书拷出来
 - 中文不兼容解决方法： 3143版本号下：
     - 搜索安装插件 ChineseLocalizations 就能汉化 
@@ -93,7 +100,7 @@ _个人配置_
 - setting 中 "update_check":false
 
 ### 快捷键
-> [参考博客: Sublime Text 3 快捷键](http://www.cnblogs.com/roadone/p/7745641.html)
+> [参考: Sublime Text 3 快捷键](http://www.cnblogs.com/roadone/p/7745641.html)
 > [sublime的常用快捷键](http://www.cnblogs.com/kristen-zou/p/7641158.html)
 
 ### crack
@@ -106,11 +113,10 @@ _个人配置_
 
 ## VSCode
 
-> [官网](https://code.visualstudio.com/) 码笔记，码Python 比较方便，目录树，预览，整合终端  | [中文手册](https://jeasonstudio.gitbooks.io/vscode-cn-doc/)
+> [官网](https://code.visualstudio.com/) 码笔记，码Python 比较方便，目录树，预览，整合终端  | [中文手册](https://jeasonstudio.gitbooks.io/vscode-cn-doc/) | [code-server](https://github.com/cdr/code-server)
 
 1. 其所有用户自定义配置都缓存在此目录 `~/.config/Code/User/`
 1. vscode 书写 markdown [官方文档](https://code.visualstudio.com/Docs/languages/markdown)
-
 
 ### 快捷键
 > [快捷键官方PDF说明](https://code.visualstudio.com/shortcuts/keyboard-shortcuts-linux.pdf)
@@ -127,14 +133,14 @@ _个人配置_
 - `Alt Shift` 列编辑
 - `C S .` 显示面包屑 版本:1.26+
 
-> [参考博客: 快捷键大全](https://blog.csdn.net/crper/article/details/54099319)
-> [参考博客: VS Code 使用小技巧](https://zhuanlan.zhihu.com/p/22880087)
+> [参考: 快捷键大全](https://blog.csdn.net/crper/article/details/54099319)
+> [参考: VS Code 使用小技巧](https://zhuanlan.zhihu.com/p/22880087)
 
 ### 代码片段
 > 配置地点 文件-首选项-用户代码片段 可以新建一个代码片段  
 > 默认是放在用户的配置目录下 `~/.config/Code/User/snippets/`
 
-- [参考博客: VS Code 折腾记 - (6) 基本配置/快捷键定义/代码片段的录入（snippet）](https://juejin.im/post/58aeeca22f301e006cf65c8b)
+- [参考: VS Code 折腾记 - (6) 基本配置/快捷键定义/代码片段的录入（snippet）](https://juejin.im/post/58aeeca22f301e006cf65c8b)
 - [巧用VScode“用户代码片段”来提高效率](https://www.dogxu.cn/2017/06/10/vscode-snippet/)
     - 然后自定义一下insert snippet的快捷键,就很方便使用了 个人配置为`Ctrl L`, **其实 直接 Ctrl Space 直接提示就行了**
     - 注意,每次修改片段配置文件,都需要重启Vscode才会生效最新修改...emm
@@ -152,12 +158,14 @@ _个人配置_
 1. Prettier
 1. Auto Rename Tag
 1. Todo Tree 
-1. GitLens `方便查看更改`
+1. GitLens 
 1. vscode-proto3 
+1. PlantUML
+1. Markdown PDF
 
 ### 实践
-> [参考博客: 用Git在Visual Studio Code内进行版本控制[指导]](https://sdk.cn/news/4041)
-> [参考博客: 使用vscocd进行python开发 ](http://www.cnblogs.com/bloglkl/archive/2016/08/23/5797805.html)
+> [参考: 用Git在Visual Studio Code内进行版本控制[指导]](https://sdk.cn/news/4041)
+> [参考: 使用vscocd进行python开发 ](http://www.cnblogs.com/bloglkl/archive/2016/08/23/5797805.html)
 
 ***********************************
 ## Atom
@@ -176,6 +184,11 @@ strict-ssl=false
 > [Github地址](https://github.com/GNOME/gedit)
 
 - 安装markdown预览插件 `该插件早已经停止维护了，还是只用来简单的查看修改文件就好了`
+
+## MousePad
+
+## Xed 
+> [Github](https://github.com/linuxmint/xed)  
 
 ******************************
 
@@ -199,8 +212,8 @@ strict-ssl=false
 
 ************
 
-## Moeditor|Typora|CuteMarkEd 
-> [Moeditor](https://github.com/Moeditor/Moeditor)
+## Moeditor/Typora/CuteMarkEd 
+> [Github:Moeditor](https://github.com/Moeditor/Moeditor)
 
 - 书写单个md文件方便，美观，没有目录树侧栏是硬伤, 但是typora 导出很强大
 
@@ -213,12 +226,12 @@ strict-ssl=false
 
 # 终端中的文本编辑器
 ## Vi/Vim
-> [Github地址](https://github.com/vim/vim)  
-> [Vim 学习笔记](/Linux/vim.md)
+> [Github: Vim](https://github.com/vim/vim)  
+> [Vim 学习笔记](/Linux/Tool/Vim.md)
 
 ************
 ## Nano
-- 模式没有vi系列复杂，使用简单，安装占用小
+- 使用简单，安装占用小 类似 emacs 的快捷键操作方式
 
 ## Micro
 > [Github: micro](https://github.com/zyedidia/micro)

@@ -7,10 +7,11 @@ categories:
 ---
 
 **目录 start**
- 
-1. [Dubbo](#dubbo)
 
-**目录 end**|_2019-05-09 20:31_|
+1. [Dubbo](#dubbo)
+    1. [SPI](#spi)
+
+**目录 end**|_2020-04-27 23:42_|
 ****************************************
 # Dubbo 
 > [Official Doc](http://dubbo.apache.org/zh-cn/docs/user/quick-start.html)  | [Github](https://github.com/apache/incubator-dubbo) 
@@ -18,3 +19,5 @@ categories:
 
 RegistryService 通过查看 Type Hierarchy 可以看到所有 Dubbo 支持的注册中心
 
+## SPI
+[META-INF 目录结构](https://docs.oracle.com/en/java/javase/11/docs/specs/jar/jar.html#the-meta-inf-directory)

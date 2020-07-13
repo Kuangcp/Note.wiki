@@ -8,7 +8,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Maven](#maven)
     1. [安装](#安装)
         1. [Maven常用命令](#maven常用命令)
@@ -24,7 +24,9 @@ categories:
         1. [使用maven构建多模块的项目](#使用maven构建多模块的项目)
         1. [Profiles](#profiles)
         1. [测试](#测试)
-        1. [部署](#部署)
+        1. [打包部署](#打包部署)
+            1. [assembly](#assembly)
+            1. [shade](#shade)
     1. [maven的依赖](#maven的依赖)
         1. [1 依赖的范围](#1-依赖的范围)
             1. [依赖的传递](#依赖的传递)
@@ -35,6 +37,8 @@ categories:
     1. [常用插件](#常用插件)
         1. [lombok](#lombok)
         1. [protobuf](#protobuf)
+    1. [Maven Enforcer Plugin](#maven-enforcer-plugin)
+    1. [deploy](#deploy)
     1. [构建工具对比](#构建工具对比)
         1. [Maven和Ant的区别一](#maven和ant的区别一)
         1. [Maven的优势](#maven的优势)
@@ -47,7 +51,7 @@ categories:
             1. [Gradle](#gradle)
             1. [Maven](#maven)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-04-27 23:42_|
 ****************************************
 # Maven
 > [官网](https://maven.apache.org/) | [官网手册](https://maven.apache.org/guides/) | [http://takari.io/ 在线练习网](http://takari.io/)
@@ -273,8 +277,76 @@ mvn install:install-file
 - 跳过测试 `mvn test -DskipTests`
 - 执行指定测试类 `mvn test -Dtest=类名`
 
-### 部署
-> [Java项目部署方式整理](/Java/AdvancedLearning/Deploy.md)
+### 打包部署
+> [deploy with source](https://stackoverflow.com/questions/4725668/how-to-deploy-snapshot-with-sources-and-javadoc)
+
+**不依赖Jar的项目**
+> [Demo项目](https://gitee.com/gin9/codes/ri4x8cut3awgh0e271lfb54) 
+
+**依赖Jar的项目**
+#### assembly
+```xml
+    <plugin>
+        <artifactId>maven-assembly-plugin</artifactId>
+        <version>3.0.0</version>
+        <configuration>
+            <archive>
+                <manifest>
+                    <mainClass>com.xxx.Main</mainClass>
+                </manifest>
+            </archive>
+            <descriptorRefs>
+                <descriptorRef>jar-with-dependencies</descriptorRef>
+            </descriptorRefs>
+        </configuration>
+        <executions>
+            <execution>
+                <id>make-assembly</id>
+                <phase>package</phase>
+                <goals>
+                    <goal>single</goal>
+                </goals>
+            </execution>
+        </executions>
+    </plugin>
+```
+
+#### shade
+
+```xml
+    <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.2.1</version>
+        <executions>
+            <execution>
+                <phase>package</phase>
+                <goals>
+                    <goal>shade</goal>
+                </goals>
+                <configuration>
+                    <transformers>
+                        <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                            <mainClass>com.xxx.Main</mainClass>
+                        </transformer>
+                    </transformers>
+                </configuration>
+            </execution>
+        </executions>
+    </plugin>
+```
+
+************************
+
+> [Maven实战（九）——打包的技巧](http://www.infoq.com/cn/news/2011/06/xxb-maven-9-package)
+> [Maven打包成可执行jar](https://blog.csdn.net/u013177446/article/details/53944424)
+> [参考: 使用MAVEN打包可执行的jar包](https://www.jianshu.com/p/afb79650b606)
+
+> war和jar一样使用
+- Springboot项目能够做到, 其实就是 Main 方法, 然后配置了一个Servlet的加载类就可以当war用了
+    - [通过Maven构建打包Spring boot，并将config配置文件提取到jar文件外](http://lib.csdn.net/article/java/65574)
+
+> [一个项目生成若干不同内容的Jar](https://stackoverflow.com/questions/2424015/maven-best-practice-for-generating-multiple-jars-with-different-filtered-classes)
 
 ******************
 ## maven的依赖
@@ -323,13 +395,14 @@ A 项目 compile
 #### 排除依赖
 `对应的<dependency>标签中添加`
 ```xml
-<exclusions>
-    <exclusion>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-logging</artifactId>
-    </exclusion>
-</exclusions>
+    <exclusions>
+        <exclusion>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-logging</artifactId>
+        </exclusion>
+    </exclusions>
 ```
+
 ### 继承
 > 新建一个项目作为父项目  
 > 然后在需要引用父项目的子项目pom文件中, 加上parent 标签里面写上 父项目的三要素
@@ -344,6 +417,26 @@ A 项目 compile
 > [maven 插件 ](https://www.xolstice.org/protobuf-maven-plugin/) `本质还是要使用系统安装的protoc, 然后插件实现了自动编译文件`
 
 - [protoc-jar](https://github.com/os72/protoc-jar-maven-plugin)`自动识别平台, 使用对应的编译器编译得到java文件, 但是目前还有一些bug`
+
+## Maven Enforcer Plugin
+> [Official Site](http://maven.apache.org/enforcer/maven-enforcer-plugin/)  
+
+[Maven Enforcer Plugin - Baeldung](https://www.baeldung.com/maven-enforcer-plugin)
+
+## deploy
+> [maven-deploy-plugin](https://maven.apache.org/plugins/maven-deploy-plugin/deploy-mojo.html)
+
+**跳过 deploy**
+```xml
+    <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-deploy-plugin</artifactId>
+        <version>3.0.0-M1</version>
+        <configuration>
+            <skip>true</skip>
+        </configuration>
+    </plugin>
+```
 
 ****************************
 
@@ -372,7 +465,9 @@ A 项目 compile
 - 大量的开源项目使用了maven。
 
 ********************
+
 ## 发布构件到公共仓库
+
 - [ ] Jforg mvnrepository 
 
 > [将项目发布到 maven 中央仓库踩过的坑](http://blog.csdn.net/h3243212/article/details/72374363)
@@ -381,13 +476,32 @@ A 项目 compile
 > [android-library-publish-to-jcenter](https://github.com/panpf/android-library-publish-to-jcenter)
 
 *********************
+
 # 配置私服
 > 不用去跑审核流程, 私有, 快速, 便捷
+
 ## nexus
-> 需要运行软件, 一般公司内部局域网使用, 如果自己有服务器也能开放给公众使用 [参考博客: maven私服搭建及gradle上传](https://www.jianshu.com/p/b1fe26d5b8c8)
+> 需要运行软件, 一般公司内部局域网使用, 如果自己有服务器也能开放给公众使用 [参考: maven私服搭建及gradle上传](https://www.jianshu.com/p/b1fe26d5b8c8)
+
+1. 设置 RELEASE 不可重复 deploy 管理后台 Repositories -> Releases -> ANALYZE -> Configuration -> Deployment Policy 设置为 Disable Redeploy
+
+```xml
+    <distributionManagement>
+        <repository>
+            <id>nexus-releases</id>
+            <url>http://192.168.0.221:8081/nexus/content/repositories/releases</url>
+        </repository>
+        <snapshotRepository>
+            <id>nexus-snapshots</id>
+            <url>http://192.168.0.221:8081/nexus/content/repositories/snapshots</url>
+        </snapshotRepository>
+    </distributionManagement>
+```
+
+************************
 
 ## 码云
-> 利用公开仓库来搭建私服 | [参考博客:  使用git仓库搭建maven私服 ](https://my.oschina.net/polly/blog/1649362)
+> 利用公开仓库来搭建私服 | [参考:  使用git仓库搭建maven私服 ](https://my.oschina.net/polly/blog/1649362)
 
 ### 创建仓库
 > 当然了在各个托管平台都可以的, 只不过码云是国内的, 毕竟要快 github gitlab bitbucket 就....

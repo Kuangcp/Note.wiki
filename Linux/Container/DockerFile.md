@@ -8,7 +8,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Dockerfile](#dockerfile)
     1. [使用入门案例](#使用入门案例)
     1. [Tips](#tips)
@@ -35,7 +35,7 @@ categories:
         1. [打包最新版git](#打包最新版git)
         1. [Dockerfile中新建用户](#dockerfile中新建用户)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-04-27 23:42_|
 ****************************************
 # Dockerfile
 ## 使用入门案例
@@ -54,7 +54,9 @@ categories:
 
 ## Tips
 > [Reducing Your Docker Image Size](https://blog.codeship.com/reduce-docker-image-size/)
-*******************************************************************
+
+************************
+
 ## Dockerfile命令
 - Dockerfile是一个`镜像`的表示，可以通过Dockerfile来描述构建镜像的步骤，且可以自动构建一个容器
 - 所有的 Dockerfile 命令格式都是: `INSTRUCTION arguments` 
@@ -102,7 +104,7 @@ _docker build_
     - 所以就尽量是将所有的命令 放在一个RUN命令里减少镜像层数。
 
 #### 修改容器时区设置
-> [参考博客: Docker修改默认时区](https://www.jianshu.com/p/004ddf941aac) 
+> [参考: Docker修改默认时区](https://www.jianshu.com/p/004ddf941aac) 
 
 ```sh
     # Alpine 
@@ -224,14 +226,19 @@ _docker build_
 ******************************************
 
 # Practice
-- [alpine构建ssh](/Linux/Docker/alpine/Dockerfile)
-- [docker-wordpress-nginx](https://github.com/eugeneware/docker-wordpress-nginx)
-- [rails-meets-docker](https://github.com/gemnasium/rails-meets-docker)
+> [docker: best-practices](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/)
 
 - [官方文档 dockerfile](https://www.docker.io/learn/dockerfile/)
 - [官方文档 builder](http://docs.docker.io/reference/builder/)
 
+## dockerignore文件的使用
+- .dockerignore文件是依据 Go 的 PathMatch 规范来的，使用和.gitignore类似
+
 ## Exercises
+- [alpine构建ssh](/Linux/Docker/alpine/Dockerfile)
+- [docker-wordpress-nginx](https://github.com/eugeneware/docker-wordpress-nginx)
+- [rails-meets-docker](https://github.com/gemnasium/rails-meets-docker)
+
 ### 打包最新版git
 - 注意其运行环境是容器内，不是宿主机，入口点的命令运行完了就退出了，不能当成宿主机上的git使用，只能说是学习一些操作
     - 所以不可能说在容器中安装软件然后在宿主机上交互运行
@@ -257,6 +264,6 @@ _docker build_
     WORKDIR /home/mythos
 ```
 **************************
-> [参考博客: 在 Docker 上开发应用 - 编写 Dockerfile 的最佳实践](https://blog.csdn.net/kikajack/article/details/79366043) | [英文原文](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/)
+> [参考: 在 Docker 上开发应用 - 编写 Dockerfile 的最佳实践](https://blog.csdn.net/kikajack/article/details/79366043) | [英文原文](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/)
 
 

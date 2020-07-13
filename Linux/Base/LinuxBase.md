@@ -8,47 +8,52 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Linux系统](#linux系统)
-    1. [用户](#用户)
-    1. [用户组](#用户组)
+    1. [用户管理](#用户管理)
+        1. [用户](#用户)
+        1. [用户组](#用户组)
+        1. [sudo](#sudo)
+    1. [环境变量](#环境变量)
+    1. [信号量](#信号量)
     1. [进程](#进程)
         1. [孤儿进程和僵死进程](#孤儿进程和僵死进程)
             1. [孤儿进程](#孤儿进程)
-            1. [僵尸进程](#僵尸进程)
+            1. [僵死进程](#僵死进程)
         1. [守护进程](#守护进程)
         1. [线程](#线程)
-    1. [环境变量](#环境变量)
-        1. [全局环境变量](#全局环境变量)
-        1. [局部环境变量](#局部环境变量)
-        1. [加载环境变量](#加载环境变量)
+        1. [文件描述符 FD](#文件描述符-fd)
     1. [时间](#时间)
-    1. [服务](#服务)
-        1. [自启服务](#自启服务)
+    1. [服务管理](#服务管理)
+        1. [init进程](#init进程)
+        1. [systemd 方式服务管理](#systemd-方式服务管理)
+        1. [service 方式管理](#service-方式管理)
+        1. [update-rc.d 方式管理](#update-rcd-方式管理)
+1. [硬件信息](#硬件信息)
+    1. [内存](#内存)
+        1. [虚拟内存](#虚拟内存)
+        1. [交换内存](#交换内存)
 1. [终端快捷键](#终端快捷键)
     1. [Delete](#delete)
     1. [Convert](#convert)
     1. [Jump](#jump)
     1. [Search](#search)
     1. [Control](#control)
-1. [对比](#对比)
+1. [常见对比](#常见对比)
     1. [文件系统对比](#文件系统对比)
     1. [桌面环境对比](#桌面环境对比)
     1. [窗口管理器对比](#窗口管理器对比)
     1. [文件管理器对比](#文件管理器对比)
-    1. [终端模拟器对比](#终端模拟器对比)
     1. [包管理](#包管理)
 1. [Tips](#tips)
     1. [一行执行多条命令](#一行执行多条命令)
     1. [让命令在后台运行](#让命令在后台运行)
     1. [修改主机名](#修改主机名)
+    1. [文件类型默认打开方式 MIME](#文件类型默认打开方式-mime)
 
-**目录 end**|_2019-05-08 20:57_|
+**目录 end**|_2020-05-30 10:49_|
 ****************************************
 # Linux系统
-> 只是记录了debian系的Linux, 不过也是大同小异
-
-> 新手的话特别注意不要随意用sudo然后更改配置文件，容易导致系统crash（除非你明确的知道这个更改操作的作用）
 
 - [Arch wiki](https://wiki.archlinux.org/)
 - [Deepin wiki](https://wiki.deepin.org/)
@@ -61,30 +66,27 @@ categories:
 - [LinuxTOY 是一个致力于提供 Linux 相关资讯的专题站点。](https://linuxtoy.org/)
     - [内容Github源](https://github.com/LinuxTOY/linuxtoy.org)
 - [鳥哥的 Linux 私房菜](http://linux.vbird.org/linux_basic/)
+- [阿里云系统组技术博客](https://kernel.taobao.org/)
 
-**************************************
-## 用户
-- 添加用户 `sudo adduser username` 
-    - 对比 `useradd`只是新建一个用户不会创建主目录
-- 添加到sudo组 ，使用命令更安全：`sudo gpasswd -a $USER sudo` 但是要注销或者重启才生效
-    - 或者：添加用户到用户组：`adduser user group`
-    - 或者：使用修改文件的方式：（不推荐） 但是在docker中跑Ubuntu新建用户时很有用，也可以不用动文件，添加进组是有效的，看情况吧
-        - `chmod 777 /etc/sudoers`  然后直接`sudo visudo`就是调用vi来打开文件的简写
-        - 添加一行 `kuang  ALL=(ALL:ALL)ALL` Centos:`kuang   ALL=(ALL)       ALL`
-        - `chmod 440 /etc/sudoers`
-        - `rwx 对应一个三位的二进制数， 1/0 表示开关`
-- 查看是否设置成功 ： `groups username`
+- [Awesome Linux Software](https://github.com/luong-komorebi/Awesome-Linux-Software)
+
+> 新手的话 特别注意不要随意 root权限 直接更改配置文件，容易导致系统crash（除非你明确的知道这个更改操作的作用， 即使如此也需要先备份原文件）
+
+************************
+
+## 用户管理
+### 用户
+- 添加用户 test1 `sudo adduser test1` 
+    - 注意 `useradd` 只新建用户不会创建对应的主目录
 - 删除用户以及对应的home目录：`sudo deluser username --remove-home` 
 
-*****
 - _切换用户_ `su` 
 - `su -l username` 当前用户的环境下登录用户（当成一个程序一样可以退出登录）
 
-*****
 - _修改密码_ `passwd`
     - `passwd user`
     - `echo "root:caishi" | chpasswd` 如果是普通用户就是 sudo chpasswd
-*****
+
 - _修改相关信息_ `usermod` 
 
 | verb | long verb | comment |
@@ -117,9 +119,10 @@ categories:
 - finger 注：查看用户信息工具
 - id 注：查看用户的UID、GID及所归属的用户组
 - chfn 注：更改用户信息工具
-- visudo 注：visodo 是编辑 /etc/sudoers 的命令;也可以不用这个命令，直接用vi 来编辑 /etc/sudoers 的效果是一样的;
+- `visudo` 注：visodo 是编辑 /etc/sudoers 的命令;也可以不用这个命令，直接用vi 来编辑 /etc/sudoers 的效果是一样的;
+- `who /var/log/wtmp` 查看登录记录
 
-## 用户组
+### 用户组
 > [相关 博客](http://www.runoob.com/linux/linux-user-manage.html)
 
 - 修改用户至指定组 `sudo usermod -G 用户组 用户`
@@ -141,7 +144,57 @@ categories:
 - grpconv 注：通过/etc/group和/etc/gshadow 的文件内容来同步或创建/etc/gshadow ，如果/etc/gshadow 不存在则创建;
 -  注：通过/etc/group 和/etc/gshadow 文件内容来同步或创建/etc/group ，然后删除gshadow文件
 
-****************************
+### sudo
+- 添加用户 test1 到sudo组  注意： *将用户加入sudo组，debian系有效 alpine无效 只能改文件*
+    1. 将用户 testUser 加入 sudo 组 `sudo gpasswd -a test1 sudo`  *或者* `usermod -G sudo test1`
+    1. *或者*：使用修改文件的方式：（不推荐） 
+        - `chmod 777 /etc/sudoers`  然后直接 `sudo visudo`就是调用vi来打开文件的简写
+        - 添加一行 Debian: `test1  ALL=(ALL:ALL)ALL` 注意 Centos:`test1   ALL=(ALL)       ALL`
+        - `chmod 440 /etc/sudoers`
+
+************************
+
+## 环境变量
+> [zsh 环境变量](http://zsh.sourceforge.net/Doc/Release/Files.html#Startup_002fShutdown-Files)   
+>> `.zshenv → [.zprofile if login] → [.zshrc if interactive] → [.zlogin if login] → [.zlogout sometimes].`
+
+> Bash 环境变量加载顺序
+1. /etc/profile
+1. $HOME/.bash_profile
+1. $HOME/.bashrc
+1. $HOME/.bash_login
+1. $HOME/.profile
+
+> [千万别混淆 Bash/Zsh 的四种运行模式](https://zhuanlan.zhihu.com/p/47819029)  
+> [	ssh连接远程主机执行脚本的环境变量问题](https://blog.csdn.net/whitehack/article/details/51705889)  
+
+************************
+## 信号量
+`进程通信的一种标准化的方式`
+
+> /bin/kill -L 可查看所有信号量
+```
+ 1 HUP      2 INT      3 QUIT     4 ILL      5 TRAP     6 ABRT     7 BUS
+ 8 FPE      9 KILL    10 USR1    11 SEGV    12 USR2    13 PIPE    14 ALRM
+15 TERM    16 STKFLT  17 CHLD    18 CONT    19 STOP    20 TSTP    21 TTIN
+22 TTOU    23 URG     24 XCPU    25 XFSZ    26 VTALRM  27 PROF    28 WINCH
+29 POLL    30 PWR     31 SYS
+```
+编号为`1 ~ 31`的信号为传统UNIX支持的信号，是不可靠信号(非实时的)，编号为`32 ~ 63`的信号是后来扩充的，称做可靠信号(实时信号)。  
+不可靠信号和可靠信号的区别在于前者不支持排队，只是负责发送, 不负责存储和接收, 可能会造成信号丢失，而后者不会。  
+
+> [参考](https://blog.csdn.net/baobao8505/article/details/1115820)
+
+> 常用信号
+
+- 2 INT
+    - interrupt 中断信号
+- 9 KILL
+    - kill 进程不可忽略
+- 15 TERM
+    - terminate 终止信号 
+
+************************
 
 ## 进程
 > 参考 深入理解计算机系统 书籍
@@ -151,18 +204,20 @@ categories:
 1. pid_t来表示一个进程的pid，因此能表示的进程的范围一定不会超过pid_t类型的大小
     - 查看 pid 范围 `cat /proc/sys/kernel/pid_max`
 
-> [doc: fork](http://pubs.opengroup.org/onlinepubs/7908799/xsh/fork.html)
-> [fork bomb](https://en.wikipedia.org/wiki/Fork_bomb)
+> [doc: fork](http://pubs.opengroup.org/onlinepubs/7908799/xsh/fork.html)  
+> [wiki: fork bomb](https://en.wikipedia.org/wiki/Fork_bomb)  
+
+> [参考: linux常见进程与内核线程](https://www.cnblogs.com/createyuan/p/3979142.html)`0 1 2 等内核进程`  
 
 ### 孤儿进程和僵死进程
-> [参考博客: 孤儿进程与僵尸进程[总结]](http://www.cnblogs.com/Anker/p/3271773.html)
+> [参考: 孤儿进程与僵死进程[总结]](http://www.cnblogs.com/Anker/p/3271773.html)
 
 #### 孤儿进程
 > 一个父进程退出，而它的子进程还在运行，那么那些子进程将成为孤儿进程。孤儿进程将被init进程(进程号为1)所收养，并由init进程对它们完成状态收集工作。
 
 > 注意, 也有意外, 并不总是被 init 进程收养 [Ubuntu15.04 删除/sbin/upstart与孤儿进程收养的问题](https://blog.csdn.net/chilumanxi/article/details/47066331)
 
-#### 僵尸进程
+#### 僵死进程
 > 一个进程使用fork创建子进程，如果子进程退出，而父进程并没有调用wait或waitpid获取子进程的状态信息，那么子进程的进程描述符仍然保存在系统中, 这种进程称之为僵死进程。  
 > 因为直到父进程结束后, 该僵死子进程会成为孤儿进程且是僵死进程, 会被 init 收养, 从而被回收, 但是如果父进程一直没有结束, 僵死子进程会一直存在
 
@@ -170,39 +225,31 @@ categories:
     - 占用系统内存 pid等资源, 无法被回收
 
 > 常规解决方案 [Github: 代码示例](https://github.com/Kuangcp/LearnC/tree/master/exception/process)
-1. `处理信号`: 子进程退出时向父进程发送SIGCHILD信号，父进程处理SIGCHILD信号。在信号处理函数中调用wait进行处理僵尸进程。
-1. `fork两次`: 原理是将子进程成为孤儿进程，从而其的父进程变为init进程，通过init进程可以处理僵尸进程。
+1. `处理信号`: 子进程退出时向父进程发送SIGCHILD信号，父进程处理SIGCHILD信号。在信号处理函数中调用wait进行处理僵死进程。
+1. `fork两次`: 原理是将子进程成为孤儿进程，从而其的父进程变为init进程，通过init进程可以处理僵死进程。
 
 > 暴力方案: 直接 kill 掉父进程, 父进程和僵死状态的子进程就一起被回收了
 
 ### 守护进程
-> [参考博客: 守护进程](https://blog.csdn.net/lianghe_work/article/details/47659889)
-
+> [参考: 守护进程](https://blog.csdn.net/lianghe_work/article/details/47659889)
 
 ### 线程
 1. 查看创建一个线程占用内存大小 `ulimit -s`
 
-************************
-## 环境变量
+### 文件描述符 FD
+> [参考: Linux下 文件描述符（fd）与 文件指针（FILE*）](https://blog.csdn.net/mm_hh/article/details/71374474)  
 
-### 全局环境变量
-### 局部环境变量
-### 加载环境变量
- 
-1. /etc/profile
-1. $HOME/.bash_profile
-1. $HOME/.bashrc
-1. $HOME/.bash_login
-1. $HOME/.profile
+每一个进程在PCB（Process Control Block）即进程控制块中都保存着一分文件描述符表，文件描述符就是这个表的索引文件，描述符表中每个表项都有一个指向已打开文件的指针。  
+现在我们明确一下：已打开的文件在内核中用file结构体表示，文件描述符表中的指针指向file结构体。  
 
-> [千万别混淆 Bash/Zsh 的四种运行模式](https://zhuanlan.zhihu.com/p/47819029)
-> [	ssh连接远程主机执行脚本的环境变量问题](https://blog.csdn.net/whitehack/article/details/51705889)
+- 每个进程默认FD有 0 标准输入 1 标准输出 2 错误输出
 
 ************************
+
 ## 时间
 > [同步Linux服务器时间](http://www.cnblogs.com/chenmh/p/5485829.html)
 
-- Linux 的时间由两部分组成, 时区和时间: /etc/timezone 和 /etc/localtime
+-  /etc/timezone 时区, /etc/localtime 时区及时间
 
 **同步时间**
 1. 修改时区 `cp -y /usr/share/zoneinfo/Asia/Shanghai /etc/localtime`
@@ -216,18 +263,47 @@ categories:
 2. 配置定时任务 `crontab -e`
     - `00 10 * * * root /usr/sbin/ntpdate -u cn.pool.ntp.org > /dev/null 2>&1; /sbin/hwclock -w `
 
-## 服务
-> 采用 systemd 方式进行管理 [Arch Doc: systemd](https://wiki.archlinux.org/index.php/Systemd_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87))
+************************
 
-- systemctl start/stop/restart/reload/edit ... 详情见 man systemctl
+## 服务管理
+### init进程
+> [参考: 服务相关命令](https://blog.csdn.net/qq_37993487/article/details/79868857)  
 
-- 修改服务的配置 `systemctl edit docker.service` 当发现文件不存在时,这个是创建文件 对应的文件是 `/etc/systemd/system/docker.service.d/`
+### systemd 方式服务管理
+> [Arch Doc: systemd](https://wiki.archlinux.org/index.php/Systemd_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87))
 
-### 自启服务
+- systemctl start/stop/restart/reload/edit serviceName **例如 sshd docker 等服务**
+
+| command | 作用 |
+|:----|:----|
+| start/stop     | 启动/停止服务 |
+| enable/disable | 开机启用/禁用
+| restart        | 如果服务在运行中，则重启服务，若不在运行中，则将会启动
+| try-restart    | 只在服务已存在运行的状态下启动服务
+| reload         | 重新加载配置文件
+| edit           | 修改服务配置
+| status         | 查看运行状态
+
+> 系统电源管理
+
+| systemctl 命令          |   作用   |
+| ---------------------- | -------- |
+| systemctl poweroff     | 关闭系统     |
+| systemctl reboot       | 重启系统     |
+| systemctl suspend      | 进入待机模式   |
+| systemctl hibernate    | 进入休眠模式   |
+| systemctl hybrid-sleep | 进入混合休眠模式 |
+
+************************
+
+### service 方式管理
 > /etc/init.d/ 是服务的存放目录
-1. 列出所有服务的状态 `service --status-all`
 
-1. 移除MySQL的自启 `sudo update-rc.d -f mysql remove`
+1. 列出所有服务的状态 `service --status-all`
+1. 启动/关闭服务 `service ssh start/stop`
+
+### update-rc.d 方式管理
+1. 移除MySQL的自启   `sudo update-rc.d -f mysql remove`
 2. 设置MySQL随机启动 `sudo update-rc.d mysql defaults`
 3. 设定MySQL启动顺序 `update-rc.d mysql defaults 90` 数字越小, 启动顺序越前
 
@@ -243,6 +319,27 @@ _系统运行级别_
 ```
 
 ************************
+
+# 硬件信息
+- 查看系统PCI设备：`lspci`
+- 查看CPU信息：`more /proc/cpuinfo`
+  - 查看物理CPU数：`cat /proc/cpuinfo | grep "physical id" | sort | uniq | wc -l`
+  - 查看每个物理CPU中的内核的个数：`cat /proc/cpuinfo | grep "cpu cores"`
+  - 查看系统所有逻辑CPU个数：`cat /proc/cpuinfo | grep "processor" | wc -l`
+- 查看系统内存信息：`more /proc/meminfo`
+- 查看磁盘分区信息：`df -l`
+
+## 内存
+### 虚拟内存
+> [参考: What does Virtual memory size in top mean?](https://serverfault.com/questions/138427/what-does-virtual-memory-size-in-top-mean)  
+
+> [参考: The Right Way to Monitor Virtual Memory on Linux](https://www.logicmonitor.com/blog/the-right-way-to-monitor-virtual-memory-on-linux/)  
+
+### 交换内存
+> swapon, swapoff - enable/disable devices and files for paging and swapping
+
+************************
+
 # 终端快捷键
 
 - `鼠标中键` 粘贴鼠标左键已选择的文本 **VSCode中也适用**
@@ -263,10 +360,10 @@ _系统运行级别_
 | Ctrl | D | 删除光标后字符,等价于Delete键（命令行若无任何字符，则相当于exit；处理 多行标准输入时也表示EOF） |
 | Ctrl | H | 退格删除一个字符，相当于通常的Backspace键 |
 | Ctrl | U | 删除光标之前到 行首 的字符 (Zsh中是删除整行)|
-| Esc | W | 删除光标之前到 行首 的字符|
+| Esc  | W | 删除光标之前到 行首 的字符|
 | Ctrl | K | 删除光标之前到 行尾 的字符 |
 | Ctrl | W | 删除光标之前的一个单词 |
-| Alt | D | 删除光标之后的一个单词 |
+| Alt  | D | 删除光标之后的一个单词 |
 | Ctrl | Y | 粘贴上次删除的所有字符 |
 | Ctrl | _ | 撤销修改 等价于 `Ctrl x u` |
 
@@ -275,10 +372,10 @@ _系统运行级别_
 | Controller | Key | comment |
 |:---|:----|:----|
 | Ctrl | T | 互换当前字符,光标后移 |
-| Alt | T | 互换当前单词与前一个单词,光标后移 等价于 `Esc T`|
-| Alt | D | 将当前单词全部转为大写,光标后移 |
-| Alt | C | 将当前单词首字母转为大写,光标后移 |
-| Alt | L | 将当前单词全部转为小写,光标后移(zsh无效) |
+| Alt  | T | 互换当前单词与前一个单词,光标后移 等价于 `Esc T`|
+| Alt  | D | 将当前单词全部转为大写,光标后移 |
+| Alt  | C | 将当前单词首字母转为大写,光标后移 |
+| Alt  | L | 将当前单词全部转为小写,光标后移(zsh无效) |
 
 *******************
 ## Jump
@@ -289,10 +386,10 @@ _系统运行级别_
 | Ctrl | E | 光标移动到行尾（End of line） |
 | Ctrl | F | 光标向前(Forward)移动一个字符位置 |
 | Ctrl | B | 光标往回(Backward)移动一个字符位置 |
-| Alt | F | 光标向前(Forward)移动一个单词位置 |
-| Alt | B | 光标往回(Backward)移动一个单词位置 |
-| Esc | F | 光标向前(Forward)移动到当前单词的头部 |
-| Esc | B | 光标往回(Backward)移动到当前单词的尾部 |
+| Alt  | F | 光标向前(Forward)移动一个单词位置 |
+| Alt  | B | 光标往回(Backward)移动一个单词位置 |
+| Esc  | F | 光标向前(Forward)移动到当前单词的头部 |
+| Esc  | B | 光标往回(Backward)移动到当前单词的尾部 |
 
 *****************************
 ## Search
@@ -308,18 +405,16 @@ _系统运行级别_
 ## Control
 | Controller | Key | comment |
 |:---|:----|:----|
-|Ctrl |Z|暂停程序 |
+| Ctrl | Z | 暂停程序 |
 | Ctrl | S | 停止回显当前Shell |
 | Ctrl | Q | 恢复回显当前Shell |
 
 **********************
-# 对比
+# 常见对比
 ## 文件系统对比
-> [参考博客: 如何选择文件系统：EXT4、Btrfs 和 XFS ](https://linux.cn/article-7083-1.html)
+> [参考: 如何选择文件系统：EXT4、Btrfs 和 XFS ](https://linux.cn/article-7083-1.html)
 
-目前 Linux 大多采用 ext3,往 ext4 过渡
-
-以及 zfs 的优劣
+目前 Linux 大多采用 ext3,往 ext4 过渡 
 
 ## 桌面环境对比
 > [Arch Doc: desktop environment](https://wiki.archlinux.org/index.php/Desktop_environment_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87))
@@ -342,7 +437,8 @@ _系统运行级别_
 
 - [awesome window manager](https://awesomewm.org/) `平铺式的`
 
-***************************
+************************
+
 ## 文件管理器对比
 > 有单窗口，双列，命令，简洁轻量，笨重完整 各种各样的选择
 
@@ -355,23 +451,19 @@ _系统运行级别_
 - `nemo` mint默认的，功能齐全，会同步nautilus的配置，同样有目录树而且是两边都有 `21M`
 - `tuxcmd` Tux Commander 双列，小，直接的目录树，学习成本高点 `2M`
 
-*******************************
-## 终端模拟器对比
-> [详细](/Linux/Tool/Terminal.md)
-
 ## 包管理
 > [A universal app store for Linux](https://snapcraft.io/)
 
-*****************************************************
+************************
 
 # Tips
 > man help 后接使用的命令，就可以得到用户手册和帮助文档
 
 ## 一行执行多条命令 
-- ` && ` 第2条命令只有在第1条命令成功执行之后才执行 根据命令产生的退出码判断是否执行成功（0成功，非0失败）
-- `|| ` 执行不成功（产生了一个非0的退出码）时，才执行后面的命令
-- ` ; ` 顺序执行多条命令，当;号前的命令执行完（不管是否执行成功），才执行;后的命令。 
-- ` & `  并行执行命令，没有顺序
+- `&&` 第2条命令只有在第1条命令成功执行之后才执行 根据命令产生的退出码判断是否执行成功（0成功，非0失败）
+- `||` 执行不成功（产生了一个非0的退出码）时，才执行后面的命令
+- `;`  顺序执行多条命令，当;号前的命令执行完（不管是否执行成功），才执行;后的命令。 
+- `&`  并行执行命令，没有顺序
 
 - [tty 虚拟终端等概念](https://www.ibm.com/developerworks/cn/linux/l-cn-termi-hanzi/)
 
@@ -382,28 +474,29 @@ _系统运行级别_
 ## 让命令在后台运行
 > [参考 Linux 技巧：让进程在后台可靠运行的几种方法 ](https://www.ibm.com/developerworks/cn/linux/l-cn-nohup/)
 
-- 命令后接 & （只是让进程躲到当前终端的后台去了 hup信号仍然影响）
+- 命令后接 & （只是让进程成为job并在当前终端的后台执行 hup信号仍然能影响到）
 
-`nohup， disown, screen, setid `
-- 运行的命令不因 用户注销，网络中断等因素而中断
-    - 让进程对hup信号免疫 nohup disown
-    - 让进程在新的会话中运行 setid screen
+运行的命令不因 用户注销，网络中断等因素而中断 `nohup， disown, screen, setid`
 
-**`关闭ssh回话不能运行`**
-1. 没有使用任何修饰原有命令  
-1. 只在原有命令后加&
+- 让进程对 hang up 信号免疫: 
+    - nohup, disown
+- 让进程的父进程改为1号进程: 
+    - setid 或者 `(command &)`
+- screen
 
-**`关闭ssh回话仍能运行`**
-> 两种方式
-
+> 示例
 1. 使用`nohup`就能屏蔽hup信号，标准输出会输出到当前目录下的nohup.out文件. `nohup 命令 &`
-    1. 将所有输出重定向到空设备  `nohup 命令>/dev/null 2>&1`
-    1. 例如 在当前目录后台打开文件管理器 `(dde-file-manager . &) >/dev/null 2>&1`
-1. `(命令 &)` 屏蔽了hup信号
+    1. 将标准输出重定向到空设备 并将错误输出重定向到标准输出  `nohup 命令>/dev/null 2>&1`
+1. 例如 在当前目录后台打开文件管理器 `(dde-file-manager . &) >/dev/null 2>&1`
 
-*************
+************************
+
 ## 修改主机名
 - `sudo hostname linux` 重启终端即可看到修改
 - 但是重启电脑会恢复原有名字修改如下文件永久： `sudo gedit /etc/hostname` 也许需要更改`/etc/hosts`
 - 立即生效,也要重新登录 `hostname -F /etc/hostname `
+
+************************
+## 文件类型默认打开方式 MIME
+> xdg-open 命令
 

@@ -8,15 +8,13 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [学习Shell](#学习shell)
     1. [shell类别](#shell类别)
-    1. [Shell内建命令](#shell内建命令)
-    1. [执行](#执行)
+    1. [执行方式](#执行方式)
     1. [输入输出](#输入输出)
         1. [输入](#输入)
         1. [输出](#输出)
-            1. [彩色输出](#彩色输出)
     1. [变量](#变量)
         1. [变量作用域](#变量作用域)
         1. [嵌套](#嵌套)
@@ -31,7 +29,10 @@ categories:
             1. [case](#case)
         1. [循环](#循环)
     1. [函数](#函数)
-    1. [配置文件](#配置文件)
+    1. [文件读写](#文件读写)
+        1. [配置文件](#配置文件)
+            1. [ini和conf](#ini和conf)
+    1. [多线程](#多线程)
     1. [脚本的参数自动补全](#脚本的参数自动补全)
         1. [Bash](#bash)
         1. [Zsh](#zsh)
@@ -42,13 +43,17 @@ categories:
 1. [Tips](#tips)
     1. [常用代码片段](#常用代码片段)
 
-**目录 end**|_2019-05-10 18:10_|
+**目录 end**|_2020-05-04 18:05_|
 ****************************************
 # 学习Shell
 > [Shell 编程之语法基础](https://linuxtoy.org/archives/shell-programming-basic.html) | [Shell 编程之执行过程](https://linuxtoy.org/archives/shell-programming-execute.html)  
 
 > [菜鸟教程: Shell 教程](http://www.runoob.com/linux/linux-shell.html)  
 > [C语言中文网: Shell教程](http://c.biancheng.net/shell/)  
+
+> [参考: 编写 Bash Shell 脚本的最佳实践](https://blog.mythsman.com/post/5d2ab67ff678ba2eb3bd346f/)  
+
+> [shellcheck](https://github.com/koalaman/shellcheck)`Shell语法检测`
 
 ## shell类别
 > 切换shell `chsh -s /bin/bash`
@@ -57,23 +62,19 @@ categories:
   - 大多Linux都支持的shell类别
 - bash
 - zsh
-  - 十分现代化 [配置oh my zsh](https://segmentfault.com/a/1190000004695131)
+  - 高扩展性 [配置oh my zsh](https://segmentfault.com/a/1190000004695131)
 - dash
   - 它主要是为了执行脚本而出现，而不是交互，它速度更快，但功能相比bash要少很多，语法严格遵守POSIX标准
   - 速度确实要快,输入上的交互确实交互不了
 - fish
   - 交互式的, 补全功能比较好 
 
-> [linux shell dash&bash](http://blog.csdn.net/zengqiang1/article/details/61916697)
-> [参考博客: 常见shell类型](http://www.cnblogs.com/happycxz/p/7840077.html)
-
+> [参考: 常见shell类型](http://www.cnblogs.com/happycxz/p/7840077.html)  
 > [Github: zsh guide](https://github.com/goreliu/zshguide)  
-*****************
-## Shell内建命令
-- [ ] 学习内建命令的使用
 
 *******************
-## 执行
+
+## 执行方式
 - [source命令](http://blog.csdn.net/xiaolang85/article/details/7861441) | [点和source命令](http://www.cnblogs.com/my_life/articles/4323528.html)
 
 - 文件头部 `#!/bin/sh`表示要使用sh解释器来执行, 可以替换成bash dash
@@ -92,20 +93,6 @@ done
 ```
 ### 输出
 echo  printf 
-
-#### 彩色输出
-> [参考博客,比较详细](http://blog.csdn.net/magiclyj/article/details/72637666)
-
-```sh
-  red='\033[0;31m'
-  green='\033[0;32m'
-  yellow='\033[0;33m'
-  blue='\033[0;34m'
-  purple='\033[0;35m'
-  cyan='\033[0;36m'
-  white='\033[0;37m'
-  default='\033[0m'
-```
 
 ******************
 ## 变量
@@ -156,18 +143,24 @@ _判断变量是否为数值_
     echo 'no.' 
   fi 
 ```
-************
+
+************************
+
 ### 字符串
 - [字符串截取](https://www.2cto.com/os/201305/208219.html) | [Blog:变量字符串截取](http://www.jb51.net/article/56563.htm) | [Shell正则](http://man.linuxde.net/docs/shell_regex.html)
+> [字符串操作](https://www.cnblogs.com/gaochsh/p/6901809.html)
 
 | Pattern | 描述 ||
 |:----|:----|:---|
-| `${varible#*str}`  | 截取 `首个` |str `后` 的字符串 |
-| `${varible##*str}` | 截取 `最末` |str `后` 的字符串 |
-| `${varible%%str*}` | 截取 `首个` |str `前` 的字符串 |
-| `${varible%str*}` | 截取 `最末` |str `前` 的字符串 |
+| `${varible#*str}`  | 截取 `首个` |str `右` 的字符串 |
+| `${varible##*str}` | 截取 `最末` |str `右` 的字符串 |
+| `${varible%%str*}` | 截取 `首个` |str `左` 的字符串 |
+| `${varible%str*}`  | 截取 `最末` |str `左` 的字符串 |
 
-******************
+1. ${varible:start:end} 定长截取
+1. ls -al | cut -d "." -f 2 取常规文件后缀名
+
+************************
 
 **`获取命令的输出`**
 - 使用  保存结果的变量名=`需要执行的linux命令` 这种方式来获取命令的输出时，注意的情况总结如下：
@@ -200,9 +193,11 @@ _字符串拆分成数组_
     - 直接 `for element in $target`
 
 ************************
+
 ### 数组
 
-*********************
+************************
+
 ## 结构
 
 ### 传递参数
@@ -279,12 +274,14 @@ _判断文件_
 ### 循环
 - [参考博客](http://www.cnblogs.com/fhefh/archive/2011/04/15/2017233.html)
 
-`简易循环`
+`for`
 ```sh
   for i in $(seq 1 5); do
     echo $i
   done
 ```
+
+`while`
 ```sh
     i=1
     while [ "$i" -le 10 ];do
@@ -292,22 +289,55 @@ _判断文件_
         i=$(($i+1))
     done
 ```
+
 *****************
+
 ## 函数
 > Shell的函数只能返回整型数据类型
 
 ```sh
-  simple(){
-    echo "simple"
-  }
+    simple(){
+        echo "simple"
+    }
+
+    zero(){
+        return 0
+    }
+    echo "return "$?
 ```
+
+> 命令行内定义函数
+- `function hi { echo hi;};` 注意左括号和命令的空格，以及命令;结尾
+
 **********************
-## 配置文件
-> [参考博客](http://blog.csdn.net/xinfuqizao/article/details/21812003)
+## 文件读写
+```bash
+    # 1
+    while IFS= read -r -u3 line; do
+        echo "$line"
+    done 3< "$2"
+
+    # 2
+    cat a.log | while read line; do
+        echo "line: "$line;
+    done
+```
+
+### 配置文件
+
+#### ini和conf
+```conf
+  [block]
+  name=myth
+```
+- 如果没有 `[block]` 这样的声明就可以当sh用, 直接 source file 就加载了配置内容
+
+## 多线程
+> [参考: shell如何实现多线程](https://www.cnblogs.com/signjing/p/7074778.html)  
 
 ********************
 ## 脚本的参数自动补全
-> [参考博客: 命令行自动补全原理 ](http://www.cnblogs.com/wang_yb/p/5969451.html)
+> [参考: 命令行自动补全原理 ](http://www.cnblogs.com/wang_yb/p/5969451.html)
 
 ### Bash
 
@@ -334,8 +364,7 @@ _判断文件_
 # Tips
 ## 常用代码片段 
 
-1. 获取当前shell脚本的绝对路径 ```basepath=$(cd `dirname $0`; pwd)```
-1. 命令嵌套 只要在 命令中用 两个反引号 `` 将子命令包住即可
+1. 获取命名或函数标准输出 **`** 反引号包裹命令 或者 **$()**
 1. 检查当前用户为Root用户
     ```sh
         if [ $(id -u) != "0" ]; then

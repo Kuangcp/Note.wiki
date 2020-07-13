@@ -2,20 +2,19 @@
 title: Jacoco
 date: 2018-12-17 21:27:14
 tags: 
-    - Blog
-    - 代码覆盖率
-    - 基础
+    - CI
 categories: 
     - Java
+    - Blog
 ---
 **目录 start**
- 
+
 1. [Jacoco](#jacoco)
     1. [安装](#安装)
         1. [Maven插件方式](#maven插件方式)
         1. [Jenkins集成](#jenkins集成)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-06-04 19:41_|
 ****************************************
 
 # Jacoco

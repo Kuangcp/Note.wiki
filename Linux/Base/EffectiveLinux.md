@@ -8,46 +8,79 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [高效的Linux](#高效的linux)
-    1. [终端模拟器对比](#终端模拟器对比)
+    1. [Terminal 对比](#terminal-对比)
     1. [效率工具](#效率工具)
+        1. [协作工具](#协作工具)
         1. [目录跳转](#目录跳转)
-    1. [其他工具](#其他工具)
+    1. [网络工具](#网络工具)
+    1. [进程管理](#进程管理)
+    1. [零散工具集合](#零散工具集合)
     1. [检测工具](#检测工具)
         1. [硬盘](#硬盘)
             1. [smartmontools](#smartmontools)
     1. [文本处理](#文本处理)
     1. [文件操作](#文件操作)
+        1. [PDF](#pdf)
     1. [分享](#分享)
         1. [asciinema](#asciinema)
     1. [图形化工具](#图形化工具)
+        1. [图片管理](#图片管理)
         1. [剪贴板管理](#剪贴板管理)
+        1. [截图](#截图)
+        1. [系统资源监控](#系统资源监控)
+    1. [影音](#影音)
 1. [Tips](#tips)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-07-05 16:28_|
 ****************************************
 # 高效的Linux
 > [Linux Desktop Setup](https://hookrace.net/blog/linux-desktop-setup/)`一整套工具`
 
-> [命令行：增强版 ](https://linux.cn/article-10171-1.html)
+> [命令行：增强版 ](https://linux.cn/article-10171-1.html)  
+> [工具](https://www.lulinux.com/archives/2787)  
 
-## 终端模拟器对比
-> 列举出系统可安装终端 `sudo apt search terminal | grep -E terminal.+amd64`
+## Terminal 对比
+> 列举出系统可安装终端  
+>1. Debian: `sudo apt search terminal | grep -E terminal.+amd64`
+>1. Arch: `yay terminal`
 
-- `qterminal` 可定制标签页位置以及透明度，很简洁,挺好用,但是不能内容和窗体大小自适配, 0.7.1已没有这个bug, 还是很好用的模拟器, 但是多标签的时候, 会有内存泄露
-- `mate-terminal` 和gnome-terminal 基本配置什么的几乎一样，只是标题栏简洁一丢丢，如果使用选择即复制,那么在跨标签页复制粘贴有bug
-- `gnome-terminal` 很简洁，但是多标签时，标签栏太大,标签页底部有白边
-- `sakura` 外观上和前两个几乎一样，标签页可以更简洁，但是设置不好调, 而且不能自定义快捷键
-- `deepin-terminal` 功能很多，主题很多，功能最为强大，但是字体可以选的很少
-- `terminator` 可以定制背景图片，但是在我这deppin系统里有bug，多标签是假的，命令全是在共享的，不能用。。
-- `tilda` 内嵌于桌面上, 小命令方便, 需要查看文件就不方便了
+终端可参考功能点： 终端透明化，终端背景图，快捷键设置，终端内颜色自定义，下拉式，标签水平垂直拆分，鼠标键盘交互性，资源占用少  
+终极工具 [Tmux](/Linux/Tool/Tmux.md)  远离终端模拟器的对比和选择 
 
-> [更多可安装终端](https://gitee.com/kcp1104/codes/gca14wtqvm67l9j5r0deb56#Terminals.md)
-> 终极工具 `tmux` 运维必备软件 远离终端模拟器的对比和选择, 一个就够了
+| 终端 | 优点 | 缺点 | 备注 |
+|:---|:---|:---|:---|
+|`xiki`           | 鼠标和键盘高度交互 <br> 交互性和复杂度比较高 | | |
+|`qterminal`      | 设置设计清晰，功能完备 | 终端内容显示兼容性略有问题 资源消耗中等 | 
+|`xfce4-terminal` | | | |
+|`gnome-terminal` | 简洁 资源消耗少 | 缺 多标签时，标签栏太大,标签页底部有白边 无法透明化 |  鼠标中键无法复制时需安装 `parcellite`|
+|`mate-terminal`  | 标签栏更简洁，其余和 `gnome-terminal` 一致|||
+|`sakura`         | 外观上和前两个几乎一样，标签页可以更简洁 | 配置复杂 繁琐 | |
+|`deepin-terminal`| 功能很多，主题很多，功能最为强大 | 字体仅可选择内置不可自定义
+|`tilda`          | 内嵌于桌面上, 小命令方便 | 需要查看文件时不方便
+|`terminology`    | 样式高度自定义
+
+> 备注
+- sakura xfce4-terminal 快捷键配置
+    - `~/.config/xfce4/terminal/accels.scm` 
+    - [doc](http://troubleshooters.com/linux/sakura.htm) | [config shortcut](https://unix.stackexchange.com/questions/102474/configuring-shortcuts-for-sakura)  
+
+************************
 
 ## 效率工具
 > 提高工作和开发效率
+
+> `通知提醒` 
+[Desktop notifications](https://wiki.archlinux.org/index.php/Desktop_notifications) | [xfce notify-send ](https://docs.xfce.org/apps/notifyd/preferences) 
+[Desktop Notifications Specification](https://developer.gnome.org/notification-spec/#protocol)  
+[Notification Development Guidelines](https://wiki.ubuntu.com/NotificationDevelopmentGuidelines)
+
+> [Github notify-send.sh](https://github.com/vlevit/notify-send.sh)
+
+### 协作工具
+**synergy**
+> 多系统间共享键鼠
 
 ### 目录跳转
 **`Autojump`**
@@ -64,10 +97,23 @@ categories:
 **`z.lua`**
 > [Github](https://github.com/skywind3000/z.lua)   与 Autojump 类似, 性能更好
 
-## 其他工具
+- `pip install qrcode` 
+    - *qr --help* 终端内生成二维码
+
+## 网络工具
+> [参考: Linux查看网络流量](https://tlanyan.me/linux-traffic-commands/)  
+
+iftop
+
+## 进程管理
+Supervisor 进程监控管理
+
+************************
+
+## 零散工具集合
 > 最终都会安装到 /usr/bin/*  目录下
 
-- sudo 命令是需要安装的... 
+- sudo 是需要安装的
     1. `alias sudo='sudo'` 能够在别名上使用 sudo *神奇*
 
 - md5sum 报文摘要算法 Message-Digest Algorithm 5 的实现 
@@ -76,9 +122,12 @@ categories:
 
 - last _查看Linux登录信息_
     - last -n 5 最近五次登录
+
 - w | uptime _查看启动情况_
+
 - colrm
     - ps | clorm 20 30 `colrm` _删除输出的20 到30 列_
+
 - xsel 
     - `cat a.md | xsel -b` _将文件所有内容复制到剪贴板_ 但是处理大文件时会失效 xclip 更有效
 
@@ -99,6 +148,7 @@ categories:
 - dircolors [Linux dircolors命令](http://www.runoob.com/linux/linux-comm-dircolors.html)`用于设置 ls 命令输出时的色彩`
 
 - gtypist 用于练习打字
+- watch 全屏周期执行命令并输出
 
 `xclip`
 > 便捷的文本复制
@@ -120,6 +170,9 @@ categories:
 `starDict`
 > 终端内字典
 
+`upx`
+> [upx](https://github.com/upx/upx)压缩构建出来的可执行文件
+
 ***********
 
 ## 检测工具
@@ -128,10 +181,15 @@ categories:
 
 - 检测健康状况 `smartctl -Hc /dev/sda9`
 
-************
+
+************************
+
 ## 文本处理
 `wc`
 > 单词 行数 统计
+
+
+************************
 
 ## 文件操作
 `iconv`
@@ -142,7 +200,30 @@ categories:
 
 - [参考博客](http://blog.csdn.net/ygm_linux/article/details/32321729)
 
-***********
+### PDF
+`ghostscript`
+> [ghostscript.com](https://ghostscript.com/)
+> [参考: Ubuntu上压缩PDF文件的方法](https://blog.csdn.net/lx_ros/article/details/79887562)  
+
+`gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/ebook -dNOPAUSE -dBATCH -dQUIET -sOutputFile=output.pdf input.pdf`
+
+************************
+
+`pdftk`
+> [pdflabs](https://www.pdflabs.com/)
+
+************************
+
+`pdfunite`
+> Portable Document Format (PDF) page merger
+
+- pdfunite 1.pdf 2.pdf merged.pdf
+************************
+
+> [smallpdf.com](https://smallpdf.com) 在线处理
+
+************************
+
 ## 分享
 ### asciinema
 - [asciinema](https://asciinema.org) `终端屏幕录制和分享网`
@@ -150,22 +231,43 @@ categories:
 - 执行 `asciinema`或`asciinema rec` 即可开始录制
 - 要注册就运行 `asciinema auth` 进入输出的网址，填邮箱和名字即可（每次登录都要这样。或者使用邮件来确认，麻烦ing）
 
+************************
+
 ## 图形化工具
+### 图片管理
+1. gthumb
+1. Viewnior
+    - 安装 webp-pixbuf-loader 可支持浏览 webp 
+1. webp
+1. ImageMagick
+
 ### 剪贴板管理
-> [参考博客: 面向 Linux 的 10 款最佳剪贴板管理器](https://linux.cn/article-7329-1.html)
+> [参考: 面向 Linux 的 10 款最佳剪贴板管理器](https://linux.cn/article-7329-1.html)
 
-- CopyQ 比较好用
+- CopyQ，Manjaro 的 clipman 
 
-> [参考博客: 这9个Linux命令非常危险 请大家慎用](https://www.jb51.net/LINUXjishu/498660.html)
+> [参考: 这9个Linux命令非常危险 请大家慎用](https://www.jb51.net/LINUXjishu/498660.html)
 
-> [参考博客: 关于 Linux 你可能不是非常了解的七件事](https://linux.cn/article-8934-1.html)
+> [参考: 关于 Linux 你可能不是非常了解的七件事](https://linux.cn/article-8934-1.html)
+
+### 截图
+- Flameshot 截图工具  类似于 snipaste
+    - Ctrl 鼠标滚动 调整线条粗细
+- deepin-screenshot
+
+### 系统资源监控
+> gnome-system-monitor
+
+## 影音
+- [netease-cloud-music-gtk](https://github.com/gmg137/netease-cloud-music-gtk)
 
 ************************
 
 # Tips
 
-> `sudo echo "Text I want to write" > /path/to/file` not work
-> [参考博客: "sudo echo" does not work together in Ubuntu ](https://blogs.oracle.com/joshis/sudo-echo-does-not-work-together-in-ubuntu-another-waste-of-time-issue)
+- 问题： `sudo echo "Text I want to write" > /path/to/file` 失败
+
+> [参考: "sudo echo" does not work together in Ubuntu ](https://blogs.oracle.com/joshis/sudo-echo-does-not-work-together-in-ubuntu-another-waste-of-time-issue)
 > [stack over flow](https://stackoverflow.com/questions/84882/sudo-echo-something-etc-privilegedfile-doesnt-work-is-there-an-alterna)
 
 - `sudo sh -c 'echo "Text I want to write" >> /path/to/file'`

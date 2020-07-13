@@ -5,11 +5,11 @@ tags:
     - Hexo
     - Blog
 categories: 
-    - 工具使用经验
+    - 工具
 ---
 
 **目录 start**
- 
+
 1. [Hexo](#hexo)
     1. [安装 hexo](#安装-hexo)
         1. [主配置文件](#主配置文件)
@@ -20,7 +20,7 @@ categories:
             1. [categories](#categories)
         1. [新建文章](#新建文章)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-06-24 02:06_|
 ****************************************
 # Hexo
 > [Official Doc](https://hexo.io/zh-cn/docs/index.html)
@@ -52,7 +52,6 @@ travis 令人发指的缺点是 Git Commit 信息无法自定义
 - URL
     - url: 填写你自己网站的域名
     - root: 如果你的网站首页就在你github仓库的根目录下，则不用修改，否则改成你网站首页所在目录即可。
-    - 后面默认。
 
 - Extensions
     - theme 填写`/themes`文件夹下的`主题文件夹名字` [官方主题](https://hexo.io/themes/)    
@@ -100,5 +99,4 @@ layout: "categories"
     - 文章的开头具有 时间，标题，分类， 标签等信息
 - 然后生成`hexo g` 发布 `hexo d`
 
-- [ ] 搭建一个可用的博客, 然后将博客通过该方式书写
 

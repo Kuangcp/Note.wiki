@@ -8,7 +8,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [SpringMVC](#springmvc)
     1. [MVC思想](#mvc思想)
         1. [原理](#原理)
@@ -31,12 +31,15 @@ categories:
             1. [WebSocket](#websocket)
         1. [Q&A](#q&a)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-05-17 16:13_|
 ****************************************
 
 # SpringMVC
 
 > [Spring MVC 4.2.4.RELEASE 中文文档](https://legacy.gitbook.com/book/linesh/spring-mvc-documentation-linesh-translation/details)
+
+> [springmvc + mybatis](https://github.com/brianway/springmvc-mybatis-learning)  
+
 ## MVC思想
 > [参考博客](http://blog.csdn.net/besley/article/details/8479943)
 ![图](https://raw.githubusercontent.com/Kuangcp/ImageRepos/master/Tech/Model/mvc.png)
@@ -352,5 +355,3 @@ public class WebMvcConfig extends WebMvcConfigurerAdapter{
 
 - [解决问题参考博客](https://yq.aliyun.com/articles/101169)
 - [jsessionid的作用](http://sxsoft.blog.163.com/blog/static/190412229200911103116773)
-
-- [ ] ModelAndView中的addObject 的值能用js获取到么

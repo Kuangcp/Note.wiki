@@ -7,7 +7,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [浏览器](#浏览器)
     1. [FireFox](#firefox)
         1. [开发版本](#开发版本)
@@ -22,7 +22,7 @@ categories:
     1. [Vivaldi](#vivaldi)
     1. [Opera](#opera)
 
-**目录 end**|_2019-05-13 18:47_|
+**目录 end**|_2020-06-16 10:25_|
 ****************************************
 # 浏览器
 ## FireFox
@@ -38,7 +38,8 @@ categories:
 
 - 火狐和Chrome都支持在控制台的网络中直接右击一个请求然后复制, 就可以出来复制成cURL命令的选项, 比较好用
 
-> [火狐性能优化贴](https://www.xzcblog.com/post-47.html)
+> [火狐性能优化贴](https://www.xzcblog.com/post-47.html)  
+> [Firefox uses too much memory or CPU resources - How to fix](https://support.mozilla.org/en-US/kb/firefox-uses-too-much-memory-or-cpu-resources)
 
 ### 开发版本
 > [开发者版本链接](https://www.mozilla.org/zh-CN/firefox/developer/) | [开发工具](https://firefox-dev.tools/)  
@@ -47,52 +48,62 @@ categories:
 ### 必备插件
 > [开发自己的插件](https://github.com/Kuangcp/LearnWebExtension)
 
+1. 附加组件管理器: 只有正式版会内置该插件, 别的版本都没有, 插件的功能是 地址栏二维码,拖拽链接,
+    - 如果想在开发版以及Nightly上用上该插件, 只需要去 ~/.mozilla/ 下找到正式版的配置文件里的 extension 目录就能找到 cpmanager.xpi 了, 拖入浏览器就可以了
+    - 但是这个组件只保证正式版是正常的, 其他版本则要看运气
+
 - `Saka Key` 快捷键神器 大幅度脱离鼠标 [官方文档](https://key.saka.io/)
     1. 浏览器默认: 脱离输入框焦点 _Esc_ | 切换标签 _ctrl-Tab_  _shift-ctrl-Tab_ | 关闭标签 _ctrl-w_
-    1. 滑动: 下滑 `d/j` 上滑 `s/k `
+    1. 滑动: 
+        - 下滑 `d/j` 上滑 `s/k `
         - 上下滑半屏幕 `Shift d/s` | 上下滑全屏 `Shift j/k` 
         - 滑到底/顶 `Shift-g` / `gg`
         - 滑左/右 `alt-s or alt-k` / `alt-d or alt-j`
-    1. 缩放: 放大/缩小 `z/shift-z` | 重置大小 `shift-alt-z`
-    1. 前进/后退: `cc/vv` | 跳上级URL `uu` | 跳URL域名 `u shift-u`
-    1. 标签页: 新建 `t` | 恢复关闭 `shift t` | 复制 `b`
+    1. 缩放: 
+        - 放大/缩小 `z/shift-z` | 重置大小 `shift-alt-z`
+    1. 前进/后退: 
+        - `cc/vv` | 跳上级URL `uu` | 跳URL域名 `u shift-u`
+    1. 标签页: 
+        - 新建 `t` | 恢复关闭 `shift t` | 复制 `b`
         - 关闭 `xx` | 关闭其他 `x shift x` | 关闭左边 `x [` | 关闭右边 `x ]`
         - 刷新 `rr` | 刷新全部标签 `r shift r` | 深度刷新 `shift r shift r `
         - 切换: 左右 `q/w` 或者 `[/]` | 第一个/最后一个 `1/0`或者`shift-q`/`shift-w or 0 `
         - 移动: 左右 `i/o` 或者 `shift-[` / `shift-]` 第一个/最后一个 `shift-i/shift-o` 或者 `alt-[/alt-]`
         - 静音: `m` 静音所有标签 `shift-m`
-    1. 窗口: 新建 `n` | 新建隐私 `shift n`
+    1. 窗口: 
+        - 新建 `n` | 新建隐私 `shift n`
     1. 页面上所有页面链接 `ff` _神操作_ [文档](https://key.saka.io/tutorial/clicking_and_link_hints)
     1. 传递快捷键即绕过插件的事件监听 `;` [文档](https://key.saka.io/tutorial/pass_keys)
         - 比如要在网页上敲英文的时候,就需要每次都要输入分号,才能绕过监听, 真是麻烦
     1. [剪贴板](https://key.saka.io/tutorial/clipboard): 复制当前页面的URL:`yy`
         - 当前标签页打开链接 `yf`| 后台打开 `yb` | 新窗口打开 `yn` | 隐私窗口 `y shift-n`
+- Vimium
+    - Vim风格操作浏览器日常操作，命令简单 功能也都差不多有
 
-1. 附加组件管理器: 只有正式版会内置该插件, 别的版本都没有, 插件的功能是 地址栏二维码,拖拽链接,
-    - 如果想在开发版以及Nightly上用上该插件, 只需要去 ~/.mozilla/ 下找到正式版的配置文件里的 extension 目录就能找到 cpmanager.xpi 了, 拖入浏览器就可以了
-    - 但是这个组件只保证正式版是正常的, 其他版本看运气
-
+1. `Dark Reader` 设置网页黑夜模式
 1. `Greasemonkey` 传说中的油猴, 可以自己写脚本 [wiki](https://wiki.greasespot.net/User_Script_Hosting)
-1. `New Tab Tools` 新建标签页的自定义工具 有一定bug
+1. `New Tab Tools` 新建标签页的自定义工具 
 1. `cliget` 能将下载中的任务转化为 curl wget命令 牛
 1. `eolinker` 接口测试工具
-1. `Simple Tab Groups` 58版本有bug
-1. `rester` rest客户端工具
+1. `Simple Tab Groups` 懒加载式隔离标签组
+1. `RESTer` rest客户端工具
 1. `Download all Images`下载图片
 1. `octotree` github 目录查看
 1. `Web Developer` 各种Web调试开发工具
 1. `One Tab` tab归组,十分好用
 1. `Remove Cookies Button`
-1. `围脖是个好图床哟` 方便的图床,但是要登录微博
 1. `滴答清单` 全平台可使用
 1. `Auto Reload Tab` 定时自动刷新标签页
+1. `ReloadMatic` 定时自动刷新
 1. `轻灵划译` 即刻翻译, 多种平台
+1. `Tab Counter` Tab计数 开发者 WaldiPL
+1. `Elasticvue` Elasticsearch 插件
 
 ### 配置
 > 大多是通过 about:config 页面配置
 
 1. 配置火狐访问80以外的端口
-    1. `about:config` 页面上 右键新建字符串 `network.security.ports.banned.override` 
+    1. 打开 `about:config?filter=network.security.ports.banned.override` 新建字符串类型
     1. 输入值 81,88,98, 也可以是 6000-6005, 省事就 0-65535(不建议)
 
 1. 对于自己喜欢多开火狐的习惯, 整理如下习惯
@@ -101,8 +112,10 @@ categories:
     1. 前者是重度使用(往往很多标签20+), 常用的标签页全部固定, 一些TODO的tab也放在这里, 用于开发和娱乐(1000M-2000M)
     1. 后者是轻度使用(开10个以下标签), 仅在内存不够时, 只用于内存不足时开发必需 (一般400M左右)
 
-1. 当前标签页右边打开新标签页: 打开 `about:config?filter=browser.tabs.insertAfterCurrent`, 设置为true
-    - PS: 搜中文死活搜不到, 英文一下就解决了..
+1. 当前标签页右边打开新标签页: 
+    - 打开 `about:config?filter=browser.tabs.insertAfterCurrent` 新建Bool类型, 设置为true
+
+1. 网页重定向次数限制 默认 20 `network.http.redirection-limit` 设置为0就禁止了网页的重定向
 
 ### 使用
 1. 地址栏 `@bing @baidu...` 即可使用指定的搜索引擎进行搜索
@@ -124,10 +137,7 @@ categories:
 ## Chrome
 - 的确快,几乎没有各种兼容和诡异问题，就是内存占用高, 还有就是主题被墙,fq才能配置好
 
-- [插件网](https://extfans.com/)
-- [chromefor](https://www.chromefor.com/)
-- [52crx](https://52crx.com/)
-- [Chrome插件英雄榜](https://github.com/zhaoolee/ChromeAppHeroes)
+1.  `Removing keychain login from Chormium` 启动命令添加如下参数 chromium --password-store=basic
 
 ### 主题
 1. Aero Trans Brushed Metal Theme
@@ -137,15 +147,22 @@ categories:
 1. Modern Flat
 
 ### 插件 
+- [插件网](https://extfans.com/)
+- [chromefor](https://www.chromefor.com/)
+- [Chrome插件英雄榜](https://github.com/zhaoolee/ChromeAppHeroes)
+
 1. Saka key
+1. cVim [Github](https://github.com/1995eaton/chromium-vim)
 1. crxMouse 
 1. TabsFolder
 1. Chrome Download Manager
 
-************
+************************
 
 ## Vivaldi
-- 感觉采用的是chrome内核，做的更漂亮了，而且是内置了很多常用插件，的确很方便，相比于chrome更符合国内使用
+- 感觉采用的是chrome内核 内置了很多常用插件 相比于chrome更符合国内使用
+
+- vivaldi://settings
 
 ## Opera
 

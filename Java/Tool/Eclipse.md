@@ -5,16 +5,17 @@ tags:
     - Eclipse
 categories: 
     - Java
+    - IDE
 ---
 
 **目录 start**
- 
+
 1. [Eclipse](#eclipse)
     1. [Mars](#mars)
     1. [Eclipse Che](#eclipse-che)
         1. [Install](#install)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-06-04 19:41_|
 ****************************************
 # Eclipse 
 ## Mars
@@ -38,3 +39,4 @@ categories:
 
 - docker pull eclipse/che
 - docker run -ti -v /var/run/docker.sock:/var/run/docker.sock -v /home/kcp/App/eclipse/che:/data eclipse/che start
+

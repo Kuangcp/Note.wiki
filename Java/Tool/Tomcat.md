@@ -8,9 +8,10 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Tomcat](#tomcat)
     1. [原理](#原理)
+    1. [目录结构](#目录结构)
     1. [配置运行](#配置运行)
         1. [配置解压方式的Tomcat](#配置解压方式的tomcat)
             1. [IDE中配置运行](#ide中配置运行)
@@ -32,10 +33,13 @@ categories:
 1. [优化](#优化)
     1. [参数优化](#参数优化)
     1. [Tomcat僵死问题](#tomcat僵死问题)
-1. [Tomcat和Jetty](#tomcat和jetty)
+1. [同类项目](#同类项目)
+    1. [Jetty](#jetty)
+        1. [配置](#配置)
+    1. [Undertow](#undertow)
 1. [Tips](#tips)
 
-**目录 end**|_2019-05-15 18:00_|
+**目录 end**|_2020-04-27 23:42_|
 ****************************************
 # Tomcat
 > [官方网站](http://tomcat.apache.org/)
@@ -59,6 +63,19 @@ categories:
 > | [Tomcat类加载器以及应用间class隔离与共享 ](https://mp.weixin.qq.com/s?__biz=MzI3MTEwODc5Ng==&mid=2650859298&idx=1&sn=8856375f2268fc33a6bb3fbc6932eca7&chksm=f13298f1c64511e77ef1d77d28272840ca56f62da6e11928c78827e8ec53f937f812a4b49aa0&scene=21#wechat_redirect)  
 > | [啥，Tomcat里竟然还有特权应用? ](https://mp.weixin.qq.com/s?__biz=MzI3MTEwODc5Ng==&mid=2650859476&idx=1&sn=8be7a37b59a5d167998f6695a1606d39&chksm=f1329807c6451111d2a1c379221655dc87dd105b067f894bfb202d1f9f283bad310a5cdc2277&scene=21#wechat_redirect)
 > | [你了解JMX在Tomcat的应用吗?](https://mp.weixin.qq.com/s?__biz=MzI3MTEwODc5Ng==&mid=401135587&idx=1&sn=610950fda2eceb3683a9fe45078f1a83&scene=21#wechat_redirect)
+
+## 目录结构
+```
+├── bin 二进制文件, Shell脚本 
+├── conf 配置
+├── lib jar包
+├── logs 日志
+├── temp 缓存
+├── webapps 应用, war发布的目录
+└── work 
+```
+
+查看Tomcat版本 `sh bin/version.sh`
 
 ## 配置运行
 > 个人配置好的
@@ -163,11 +180,11 @@ categories:
 > 默认http1.1是nio, 还有aio ajp bio
 
 ## Tomcat Native
-> [官方文档](http://tomcat.apache.org/native-doc/) | [参考博客: tomcat安装与配置native,apr](https://blog.csdn.net/shangruo/article/details/52776212)
+> [官方文档](http://tomcat.apache.org/native-doc/) | [参考: tomcat安装与配置native,apr](https://blog.csdn.net/shangruo/article/details/52776212)
 
 
 *************************
-##	Web容器和Web服务器的区别
+## Web容器和Web服务器的区别
 ### Web容器
 
 `何为容器：`  
@@ -233,10 +250,23 @@ Tomcat 是提供一个支持 Servlet 和 JSP 运行的容器。Servlet 和 JSP �
 - [ ] 分析各种可能的原因
 
 *************************
-# Tomcat和Jetty
-> [参考博客: Jetty和Tomcat的选择：按场景而定](http://www.open-open.com/lib/view/open1322622094390.html)
-
+# 同类项目
+## Jetty
 - [Jetty官网](http://www.eclipse.org/jetty/) 
+
+[参考: Jetty使用教程（一）——开始使用Jetty ](http://www.cnblogs.com/yiwangzhibujian/p/5832597.html)
+
+### 配置
+_自身log配置_
+> [相关](http://zetcode.com/java/jetty/logging/)
+_resources/jetty-logging.properties_ 内容如下开启DEBUG
+```conf
+    org.eclipse.jetty.util.log.class=org.eclipse.jetty.util.log.StrErrLog
+    org.eclipse.jetty.LEVEL=DEBUG
+    jetty.logs=logs
+```
+
+> [参考: Jetty和Tomcat的选择：按场景而定](http://www.open-open.com/lib/view/open1322622094390.html)
 
 ```
     一个简单项目, 就是index.jsp 里面放了个 Hello 字符串
@@ -248,7 +278,28 @@ Tomcat 是提供一个支持 Servlet 和 JSP 运行的容器。Servlet 和 JSP �
     Jetty涨到770M 第二次压测直接上900M了 十次后也是900M 最长响应时间稳定在 220ms
 ```
 
+## Undertow
+> [Official Site](http://undertow.io/)  
+
+************************
+
 #  Tips
 - servletContextLisner 和Spring环境的加载顺序要注意
 - [Tomcat启动卡住,因为random](https://www.jianshu.com/p/576d356dc163)
+
+************************
+> [Tomcat 启动报错SEVERE: Unable to process Jar entry](https://www.jqhtml.com/43116.html)
+
+- 表现
+    - 启动Tomcat 大量的 Unable to process Jar entry
+    - 最后 Tomcat OOM
+- 排查过程
+    - 首先判断为Maven缓存导致的问题, 下载下来的jar是有问题的, 但是通过比较 md5 发现文件是一致的
+    - 然后搜索相关信息, javassist jar包依赖冲突, 也不是
+- 技术原因分析
+    - 在这次遇到的问题是 spring-boot-autoconfigure 2.0.1.RELEASE 依赖不能和 Tomcat 7.0.55 兼容, 导致了 Unable to process Jar entry EOFException 报错
+    - 但是这个报错不影响应用 深层次原因是 这个 autoconfigure 会尝试将项目所有依赖都加载扫描一次
+    - 如果物理机或者容器内存不够, 就会直接down掉, 但是! 内存够的话 就不影响后续的启动, 除非应用确实需要使用SpringBoot框架的 2.0.1 版本
+- 人为原因
+    - 没有做好依赖管理, 导致了 SpringBoot 被错误的引入
 

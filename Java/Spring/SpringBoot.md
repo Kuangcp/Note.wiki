@@ -8,7 +8,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [SpringBoot](#springboot)
     1. [思考](#思考)
     1. [参考教程](#参考教程)
@@ -32,16 +32,17 @@ categories:
     1. [全局异常处理](#全局异常处理)
     1. [HTTPS的配置](#https的配置)
     1. [线程池](#线程池)
-    1. [项目部署](#项目部署)
+    1. [运行和部署](#运行和部署)
+        1. [直接运行](#直接运行)
         1. [编译打包jar/war](#编译打包jarwar)
             1. [war](#war)
             1. [jar](#jar)
-        1. [构建docker镜像](#构建docker镜像)
+        1. [构建Docker镜像](#构建docker镜像)
             1. [手动方式](#手动方式)
-            1. [gradle结合docker](#gradle结合docker)
+            1. [Gradle结合Docker](#gradle结合docker)
         1. [热部署](#热部署)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-04-27 23:42_|
 ****************************************
 # SpringBoot
 > [首页](https://spring.io/projects/spring-boot#learn)
@@ -66,7 +67,7 @@ categories:
 
 ## 参考教程
 - [SpringBoot中文索引](http://springboot.fun/)
-- [参考博客: Spring Boot 入门系列](http://www.spring4all.com/article/246)
+- [参考: Spring Boot 入门系列](http://www.spring4all.com/article/246)
 - [Springboot探索](https://juejin.im/post/598dd709f265da3e213f0c57)
 - [SpringBoot入门](http://blog.csdn.net/jsyxcjw/article/details/46763639)
 
@@ -148,7 +149,7 @@ _目录结构最好如下_ `*Application类要处于所有用了Springboot注解
 - [自定义配置文件](http://www.cnblogs.com/java-zhao/p/5542154.html)`将应用配置外置并注入成bean`
 - [配置文件外置](http://www.cnblogs.com/xiaoqi/p/6955288.html)
 
-> [参考博客: Spring Boot(五) - 外化配置](https://www.hifreud.com/2017/06/23/spring-boot-05-Externalized-Configuration/)
+> [参考: Spring Boot(五) - 外化配置](https://www.hifreud.com/2017/06/23/spring-boot-05-Externalized-Configuration/)
 
 ### 多种配置文件并切换
 #### yml方式
@@ -228,8 +229,8 @@ graduate:
 ## Logging
 默认可以通过 application.properties 配置框架的日志,以及应用具体到包和类的日志等级,日志文件等等
 
-> [参考博客: Spring boot——logback 基础使用篇（一）](https://www.cnblogs.com/lixuwu/p/5804793.html)
-> [参考博客: springboot use logback](https://springframework.guru/using-logback-spring-boot/)`能根据Profile配置,还能写if`  
+> [参考: Spring boot——logback 基础使用篇（一）](https://www.cnblogs.com/lixuwu/p/5804793.html)
+> [参考: springboot use logback](https://springframework.guru/using-logback-spring-boot/)`能根据Profile配置,还能写if`  
 > [spring boot logging](https://www.baeldung.com/spring-boot-logging)
 
 使用 logback 则需要配置 logback.xml 或者 logback-spring.xml 建议使用后者
@@ -389,14 +390,21 @@ private Connector createHttpConnector() {
     keytool -importcert -keystore server.jks -file ca.crt
 ```
 
-****************
+************************
+
 ## 线程池
 - [参考博客](https://hacpai.com/article/1501152977477?p=1&m=0)
 - 多线程以及异常处理 [参考博客](http://www.liuhaihua.cn/archives/496733.html)
     - 因为多线程的特性，所以异常只能在子线程中处理不能抛出到主线程里，但是 Spring实现的线程池可以返回一个异常信息对象
 
-***************************************
-## 项目部署
+************************
+
+## 运行和部署
+
+### 直接运行
+- [Spring Boot Maven Plugin](https://docs.spring.io/spring-boot/docs/2.1.9.RELEASE/maven-plugin/run-mojo.html)
+- 例如开启远程调试 `mvn spring-boot:run -Dspring-boot.run.jvmArguments="-Xdebug -Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=8000"`
+
 ### 编译打包jar/war
 #### war
 - 部署为war必须的类，一般在创建项目时选war就会自动生成，选jar就要手动添加
@@ -416,7 +424,7 @@ private Connector createHttpConnector() {
     - maven: `mvn package` 即可生成可执行的jar
     - gradle:`gradle jar` 然后 `gradle bootRepackage` 也生成可执行jar
 
-### 构建docker镜像
+### 构建Docker镜像
 > [Official Doc: spring boot docker](https://spring.io/guides/gs/spring-boot-docker/)
 
 #### 手动方式
@@ -427,7 +435,8 @@ private Connector createHttpConnector() {
     ENTRYPOINT ["java","-jar","/app.war"]
 ```
 
-#### gradle结合docker
+#### Gradle结合Docker
+
 
 ### 热部署
-> [参考博客: SpringBoot热部署](https://nilzzzz.github.io/2017/11/SpringBoot1/)
+> [参考: SpringBoot热部署](https://nilzzzz.github.io/2017/11/SpringBoot1/)

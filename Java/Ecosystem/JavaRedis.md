@@ -1,12 +1,12 @@
 ---
-title: JavaRedis.md
+title: JavaRedis
 date: 2018-11-21 10:56:52
 tags: 
 categories: 
 ---
 
 **目录 start**
- 
+
 1. [Java使用redis](#java使用redis)
     1. [Jedis](#jedis)
         1. [jedis遇到的异常](#jedis遇到的异常)
@@ -14,7 +14,7 @@ categories:
     1. [Lettuce](#lettuce)
     1. [vertx-redis-client](#vertx-redis-client)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-06-24 02:06_|
 ****************************************
 # Java使用redis
 > [Official List](https://redis.io/clients#java)

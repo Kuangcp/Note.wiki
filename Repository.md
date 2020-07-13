@@ -6,7 +6,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Git Repository](#git-repository)
     1. [Organization](#organization)
     1. [User](#user)
@@ -25,7 +25,6 @@ categories:
     1. [Android](#android)
     1. [Web](#web)
         1. [前后端综合](#前后端综合)
-    1. [BuildTool](#buildtool)
     1. [Tool](#tool)
 1. [Docker](#docker)
     1. [web](#web)
@@ -43,7 +42,7 @@ categories:
 1. [工作](#工作)
     1. [简历](#简历)
 
-**目录 end**|_2019-05-12 12:37_|
+**目录 end**|_2020-06-24 02:06_|
 ****************************************
 
 # Git Repository
@@ -112,7 +111,6 @@ categories:
 - [zxing](https://github.com/zxing/zxing) `二维码处理的项目`
 
 ### 团队协作
-- [easypoi](https://gitee.com/lemur/easypoi) `虽然代码非常不规范，也没人维护的样子，但是这个开源精神要学习`
 - [uflo](https://gitee.com/youseries/uflo) `国内的流程引擎`
 - [jeewx](https://gitee.com/jeecg/jeewx)`微信管家平台`
 - [禅道](https://gitee.com/wwccss/zentaopms)`项目管理软件` 
@@ -163,12 +161,6 @@ categories:
 
 ### 前后端综合
 - [vue vuex Springboot ](https://github.com/xwjie/ElementVueSpringbootCodeTemplate)`代码模板`
-
-*******************
-## BuildTool
-- ant maven gradle
-- [sbt](https://github.com/sbt/sbt)
-
 
 ************************
 ## Tool

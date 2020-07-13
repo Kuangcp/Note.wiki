@@ -8,25 +8,27 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Linux性能分析和管理](#linux性能分析和管理)
     1. [运行状况信息](#运行状况信息)
-        1. [工具](#工具)
+        1. [分析工具](#分析工具)
     1. [内存情况](#内存情况)
         1. [free](#free)
     1. [性能监测](#性能监测)
+        1. [top](#top)
+        1. [smem](#smem)
         1. [vmstat](#vmstat)
         1. [mpstat](#mpstat)
-        1. [top](#top)
         1. [iostat](#iostat)
     1. [进程管理](#进程管理)
         1. [pidof](#pidof)
         1. [pgrep](#pgrep)
         1. [sar](#sar)
         1. [lsof](#lsof)
-            1. [删除文件相关情况](#删除文件相关情况)
+            1. [深入分析 文件删除](#深入分析-文件删除)
         1. [fuser](#fuser)
         1. [ps](#ps)
+        1. [pstree](#pstree)
         1. [kill](#kill)
         1. [killall](#killall)
         1. [trap](#trap)
@@ -46,7 +48,7 @@ categories:
         1. [chroot](#chroot)
     1. [关机重启](#关机重启)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-05-23 17:52_|
 ****************************************
 # Linux性能分析和管理
 ## 运行状况信息
@@ -55,20 +57,26 @@ categories:
 - `uptime ` 执行结果
     - 系统当前时间 | 主机已运行时间 | 用户连接数 | 1,5,15,分钟的系统平均负载
 - `cat /proc/loadavg ` 
-    - 运行结果 : 1,5,15分钟的平均负载 | 当前运行的进程/总进程 | 最近一个启动的进程的id
-> 常规: 单核:平均负载0.7以下是安全的,大于就需要优化了,多核则是 0.7*N(核心数)
+    - 运行结果 : 1,5,15分钟的平均负载 | 当前运行的进程/总进程 | 最近一个启动的进程的id 
+> 常规: 单核:平均负载0.7以下是安全的,大于就需要优化了,多核则是 0.7*N(核心数)  
+> [从源码看Load计算方式](http://www.penglixun.com/tech/system/how_to_calc_load_cpu.html)  
 
-### 工具
+- `lm-sensors` CPU等硬件温度等信息检测 [参考](https://www.ostechnix.com/view-cpu-temperature-linux/)
+
+### 分析工具
 > [vector](https://github.com/Netflix/vector)
 > [CPU-X ](http://x0rg.github.io/CPU-X/) | [Github:repo](https://github.com/X0rg/CPU-X)`简洁而详细`    
 
-- Glances [Linux 系统实时监控的瑞士军刀 —— Glances ](https://linux.cn/article-2782-1.html)
-
-**********************
+************************
 
 ## 内存情况
 对于Linux来说, 都是有内存就去分配, 然后就用, 只有内存不够了才会去回收, 对于服务器来说, 交换内存会带来性能的明显下降 一般是不会配置的  
+
 空闲内存, 已使用, buffers, cached 共同构成了整个内存容量
+
+- Virtual Memory   虚拟内存
+- Resident Memory  持久内存
+- Shared Memory    共享内存(多进程间共享)
 
 ### free
 - 直接运行得到的就是内存情况,默认是kb为单位,可以指定 -b -m -g (后两种不推荐,因为向下取整的特性)
@@ -87,7 +95,18 @@ categories:
 **************************
 
 ## 性能监测
+### top
+> 来源 procps, 用于查看 进程详细信息, CPU占用率 内存 网络等...
+
+> [Github: htop](https://github.com/hishamhm/htop)`Htop更好用`
+- [Glances](https://github.com/nicolargo/glances) `信息全面 资源消耗大些`
+
+### smem
+> Report memory usage with shared memory divided proportionally.  
+
 ### vmstat
+> Report virtual memory statistics
+
 - 最初是设计为查看虚拟内存的,现在用于性能监测
 - `vmstat 1 4` 输出信息,间隔1s 共4次 特别注意第一行数据是指开机以来的平均值,后面的才是当前值
     - 输出内容:
@@ -146,11 +165,6 @@ categories:
     - `-I ` 值可选, SUM CPU ALL 
     - 分别表示 CPU总的中断数, 展示每一个CPU的中断数 SUM和CPU数据综合展示
 
-### top
-> 来源 procps, 用于查看 进程详细信息, CPU占用率 内存 网络等...
-
-> [github: htop](https://github.com/hishamhm/htop)
-
 ### iostat
 - 执行`iostat`输出信息:
     - 第一部分, 系统信息
@@ -188,9 +202,15 @@ categories:
 ### pgrep 
 > pgrep, pkill - look up or signal processes based on name and other attributes
 
-1. pgrep java 
+1. pgrep java 查看Java `进程`
 
 ### sar
+> Collect, report, or save system activity information.
+
+**需要启动 sysstat 服务 才能使用**
+
+> [ksar](https://sourceforge.net/projects/ksar/)
+
 - 默认持续执行除非Ctrl C退出,指定参数后就和vmstat一样 `sar 2 3` 
 - 输出到指定文件中: `-o filename` 注意这个不是文本结构,是特殊的结构化方式, 查看需要 `sar -f filename`
 - 多核的支持:`sar -P ALL 1 1 ` 与mpstat 大致相同
@@ -207,7 +227,8 @@ categories:
 - ![p176](https://raw.githubusercontent.com/Kuangcp/ImageRepos/master/Tech/Book/Linux_DaPeng_mingling100/p176.jpg)
 
 ### lsof
-> 这个命令使用时最好是 sudo或者root用户, 不然就会警告说显示信息不完全
+> list open files  
+> 这个命令使用时最好使用sudo或者root用户, 不然就会警告说显示信息不完全
 
 1. `lsof -d 3` 查看打开标准错误输出的进程 (标准错误输出是3)
 1. `lsof file/dir` 查看打开某文件或目录(不关注子文件夹)的进程 
@@ -235,8 +256,9 @@ categories:
     - protocol TCP/UDP 缺省TCP
     - :service 服务名 可以多个 逗号分隔
     - :port 端口 可以多个 逗号分隔
+- lsof -Pni 所有套接字连接
 
-#### 删除文件相关情况
+#### 深入分析 文件删除
 
 > 真正删除文件
 - 创建一个0填充的1g文件 `dd if=/dev/zero bs=1024 count=1000000 of=./1gb.file` 
@@ -258,6 +280,7 @@ categories:
 1. cp /proc/12008/fd/4 test.log.save `复制回来`
 
 ### fuser
+> identify processes using files or sockets  
 > 和lsof功能差不多,但是这个是符合posix标准的命令 (POSIX:可移植操作系统接口)
 
 - `fuser -v /home/kuang/sdk` 列出正在打开这个目录的进程(和lsof一样不关注子文件夹)
@@ -266,14 +289,19 @@ categories:
     - ACCESS 访问关系:
         - c 作为当前目录使用， e 作为可执行对象使用， r 作为根目录使用， s 作为共享库或其他装载对象 使用
         - m 作为映射文件或共享库使用，  f 打开文件, 默认不显示， F 打开文件,用于写操作 默认不显示
+
 `常用选项`
 1. -a 显示所有命令行中指定的文件，默认情况下被访问的文件才会被显示。 
 1. -c 和-m一样，用于POSIX兼容。 
 1. -k 杀掉访问文件的进程。如果没有指定-signal就会发送SIGKILL信号。 
 1. -i 杀掉进程之前询问用户，如果没有-k这个选项会被忽略。 
 1. -l 列出所有已知的信号名称。 
-1. -m name 指定一个挂载文件系统上的文件或者被挂载的块设备（名称name）。这样所有访问这个文件或者文件系统的进程都会被列出来。如果指定的是一个目录会自动转换成"name/",并使用所有挂载在那个目录下面的文件系统。 
-1. -n space 指定一个不同的命名空间(space).这里支持不同的空间文件(文件名，此处默认)、tcp(本地tcp端口)、udp(本地udp端口)。对于端口， 可以指定端口号或者名称，如果不会引起歧义那么可以使用简单表示的形式，例如：name/space (即形如:80/tcp之类的表示)。 
+1. -m name 指定一个挂载文件系统上的文件或者被挂载的块设备（名称name）
+    - 所有访问这个文件或者文件系统的进程都会被列出来。
+    - 如果指定的是一个目录会自动转换成"name/",并使用所有挂载在那个目录下面的文件系统。 
+1. -n space 指定一个不同的命名空间(space).这里支持不同的空间文件(文件名，此处默认)、tcp(本地tcp端口)、udp(本地udp端口)。
+    - 对于端口， 可以指定端口号或者名称，如果不会引起歧义那么可以使用简单表示的形式
+    - 例如：name/space (即形如:80/tcp之类的表示)。 
 1. -s 静默模式，这时候-u,-v会被忽略。-a不能和-s一起使用。 
 1. -signal 使用指定的信号，而不是用SIGKILL来杀掉进程。可以通过名称或者号码来表示信号(例如-HUP,-1),这个选项要和-k一起使用，否则会被忽略。 
 1. -u 在每个PID后面添加进程拥有者的用户名称。 
@@ -282,12 +310,12 @@ categories:
 1. -6 使用IPV6套接字,不能和-4一起应用，只在-n的tcp和udp的命名存在时不被忽略。 
 1. `-` 重置所有的选项，把信号设置为SIGKILL. 
 
-- 查询占用端口 `fuser -v -n tcp 22` 或者 `fuser -v 22/tcp` fuser中含三种协议, file默认, tcp, udp
+- 查询占用端口 `fuser -v -n tcp 22` 或者 `fuser -v 22/tcp` fuser中含三种协议： file 默认, tcp, udp
     - 得到一些进程信息 `fuser -v -n tcp 0`
-- 还能发送信号 `fuser -v -k /home/kuang/sdk` 就把占用该文件夹的进程全部杀掉了(如果是ssh登录的服务器,当前目录就是这个的话, 就直接下线了)
+- 发送信号量 `fuser -v -k /home/kuang/sdk` 会把占用该文件夹的进程全部杀掉 (如果是ssh登录的服务器,当前目录就是这个的话, 会掉线)
 
 ### ps
-> [参考博客: ps命令输出](http://www.cnblogs.com/lidabo/p/5505610.html) `输出的信息解释`
+> [参考: ps命令输出](http://www.cnblogs.com/lidabo/p/5505610.html) `输出的信息解释`
 
 - 直接运行 `ps` 就会显示当前会话中的进程
 - `ps aux` 显示系统中所有进程的状态信息 `可根据需要自由组合`
@@ -339,20 +367,29 @@ categories:
     - `ps -a -x -o rss,comm | grep java | awk '{sum+=$1};END {print sum "K " sum/1024"M "}'`
 1. 按内存排序 列出所有进程 `ps aux | grep -v RSS | awk "{print $6 "\t" $11 }" | sort --human-numeric-sort -r | less`
 
+************************
+
+### pstree
+> 顾名思义 树状图展示进程 线程关系
+
+> [参考: Linux下查看线程数的几种方法汇总](https://www.cnblogs.com/yinzhengjie/p/9998771.html)  
+
+************************
+
 ### kill
 - `kill -l` 或者 `trap -l` 显示kill可以向进程发送的信号
     - kill是通过发送信号让进程自己决定做什么，而不是kill去做什么 | 那要是有恶意屏蔽信号的进程怎么办
 
 | 信号名称 | 信号编号 | 说明
 |:---:|:---:|:---|
-|HUP|1| 终端断线，关闭所有其从属的子进程|
-|INT|2|中断 同`Ctrl+C` 结束前台进程,输入阻塞的程序应该退出(自己做清理)并清除阻塞状态|
-|QUIT|3|退出 同`Ctrl+\` 也有点强制退出的意思|
-|FPE|8|发生算术运算错误时发出|
-|TERM|15|终止 程序自己做清理工作,然后退出 **缺省的信号值**|
-|KILL|9|强制终止 退出|
-|CONT|18|继续 `fg/bg` 命令|
-|STOP|19|暂停/停止 同 `Ctrl+Z`|
+|HUP  |1 | 终端断线，关闭所有其从属的子进程|
+|INT  |2 | 中断 同`Ctrl+C` 结束前台进程,输入阻塞的程序应该退出(自己做清理)并清除阻塞状态|
+|QUIT |3 | 退出 同`Ctrl+\` 也有点强制退出的意思|
+|FPE  |8 | 发生算术运算错误时发出|
+|KILL |9 | 强制终止 退出|
+|TERM |15| 终止 程序自己做清理工作,然后退出 **缺省的信号值**|
+|CONT |18| 继续 `fg/bg` 命令|
+|STOP |19| 暂停/停止 同 `Ctrl+Z`|
 
 > 例如 reids的服务端:  
 > INT/TERM 信号就相当于在客户端的shutdown命令,是正常的退出  
@@ -380,6 +417,8 @@ categories:
 
 - 终结后台作业:
     - 命令格式: `kill -信号 %作业号`   编号就是运行`jobs`后方括号内编号
+
+> dmesg 可以查看被Kill的进程的日志
 
 ### killall
 > 通过名字来发送信号,其他和kill是一致的
@@ -529,6 +568,7 @@ categories:
 - 运行 `dmidecode -t `就会提示你后接类别
 
 ### lsmod
+> Show the status of modules in the Linux Kernel
 
 ### chroot
 > change root directory 更改root目录 最古老的容器技术
@@ -544,7 +584,7 @@ categories:
 
 |命令|作用|
 |:---|:---|
-|shutdown| 可用于关机，重启，支持定时和通知|
-|reboot|重启系统|
-|halt|停止系统|
+|shutdown | 可用于关机，重启，支持定时和通知|
+|reboot   | 重启系统|
+|halt     | 停止系统|
 

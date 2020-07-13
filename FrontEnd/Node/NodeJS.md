@@ -1,5 +1,5 @@
 ---
-title: NodeJS.md
+title: NodeJS
 date: 2018-11-21 10:56:52
 tags: 
     - NodeJS
@@ -8,7 +8,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [NodeJs](#nodejs)
     1. [安装](#安装)
     1. [配置](#配置)
@@ -16,7 +16,7 @@ categories:
     1. [使用](#使用)
         1. [安装Vue](#安装vue)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-06-24 02:06_|
 ****************************************
 # NodeJs
 
@@ -42,7 +42,7 @@ categories:
 
 ## 使用
 
-> [Hexo](/Skills/View/Hexo.md)
+> [Hexo](/FrontEnd/Hexo.md)
 
 
 ### 安装Vue

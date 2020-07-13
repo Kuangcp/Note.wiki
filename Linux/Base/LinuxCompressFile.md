@@ -8,7 +8,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Linux操作压缩文档](#linux操作压缩文档)
     1. [tar](#tar)
         1. [tar归档和压缩](#tar归档和压缩)
@@ -17,28 +17,31 @@ categories:
     1. [gzip](#gzip)
     1. [xz](#xz)
     1. [7Z](#7z)
+1. [压缩文件内容预览搜索](#压缩文件内容预览搜索)
+1. [压缩文件密码](#压缩文件密码)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-06-19 10:22_|
 ****************************************
 # Linux操作压缩文档
 > Linux默认自带ZIP压缩，最大支持4GB压缩，RAR的压缩比大于4GB.
 
 | 文件名模式 | 解压方式 |
 |:----|:----|
-| *.tar |  用 tar -xvf 解压 |
-|*.tar.gz 和 *.tgz| 用 tar -xzf 解压|
-|*.tar.xz | 用 tar -xJf 解压|
-|*.tar.Z| 用tar -xZf 解压|
-|*.tar.bz2|用tar -xjf 解压|
-|-|-|
-| *.gz|用 gzip -d 或者 gunzip 解压|
-|*.bz2|用 bzip2 -d或者用bunzip2 解压|
-|*.Z|用 uncompress 解压|
-|*.xz|用 xz -d 解压|
-|*.rar|用 unrar e 解压|
-|*.zip|用 unzip 解压|
+| *.tar             | tar -xvf 解压
+| *.tar.gz 和 *.tgz | tar -xzf 解压
+| *.tar.xz          | tar -xJf 解压
+| *.tar.Z           | tar -xZf 解压
+| *.tar.bz2         | tar -xjf 解压
+| | |
+| *.gz              | gzip -d 或者 gunzip 解压
+| *.bz2             | bzip2 -d或者用bunzip2 解压
+| *.Z               | uncompress 解压
+| *.xz              | xz -d 解压
+| *.rar             | unrar e 解压
+| *.zip             | unzip 解压
+| *.zst             | unzstd 解压
 
-*********************************
+************************
 
 ## tar
 
@@ -50,18 +53,17 @@ categories:
 - u : 更新原压缩包中的文件
 
 2 `可选参数`  
-2.1 `下面的参数是根据需要在压缩或解压档案时可选的。`
+2.1 `下面的参数是根据需要在压缩或解压档案时可选的`
 - v：显示所有过程
 - O：将文件解开到标准输出
 
 2.2 `其他可选参数`
 - `-p` 保留绝对路径符
 - `-v` 将压缩或解压的过程输出
+- `-C` 解压到指定目录
 
 3 `最后`
 - `-f 是必须的,-f: 使用档案名字，切记，这个参数是最后一个参数，后面只能接文件或目录`
-
-> 以上则组合出了 tar 的所有使用场景
 
 ***************************
 **示例 :**
@@ -94,7 +96,9 @@ categories:
 - `tar -xf file.tar`      // 解压 .tar 归档文件
     - tar -xzf a.tar.gz `解压使用gz格式压缩的压缩包, 以此类推`
 
-****************
+
+************************
+
 ## rar
 > 压缩
 - `rar a jpg.rar *.jpg`    // rar格式的压缩
@@ -122,7 +126,7 @@ categories:
     - -q 终端不输出 
     - -d 指定解压目录 
     - -l 不解压,查看所有文件 
-    - -O 指定编码
+    - -O 指定编码 例如 GBK `-O cp936` 注意有些发行版需安装 `unzip-iconv` 才支持该参数
 
 ***************************
 ## gzip
@@ -152,14 +156,25 @@ categories:
 > 安装 apt install p7zip-full 或者 p7zip 
 > man 7z 查看帮助文档  
 -  `7z <command> [<switches>... ] <archive_name> [<file_names>... ] [<@listfiles>... ]`
-    - b benchmark 评测分数 [个人电脑评测](https://gitee.com/kcp1104/codes/0r72axdcp1yewmnljhi8g38)
+    - `b`: benchmark 评测压缩和解压速率
     
 > 压缩
 - a 压缩包名 文件名 
 
 > 解压
 - 7z x file
-    - -o 路径
+    - `-o` 路径
 
-- [ ] 7z命令的 学习使用
+************************
 
+# 压缩文件内容预览搜索
+> [参考: Unix Z Commands – Zcat, Zless, Zgrep, Zegrep and Zdiff Examples ](https://linoxide.com/linux-how-to/z-commands-zcat-zless-zgrepzegrep-zdiff-examples/)  
+
+- `zcat log.tgz | grep -a "pattern"` 等价于 `zgrep "pattern" log.tgz`
+    - 相关参数说明 man 文档
+
+
+************************
+
+# 压缩文件密码
+- rarcrack 暴力破解

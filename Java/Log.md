@@ -8,7 +8,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [日志系统](#日志系统)
     1. [概念](#概念)
         1. [slf4j 接口](#slf4j-接口)
@@ -32,7 +32,7 @@ categories:
     1. [Linux上查看日志](#linux上查看日志)
     1. [lnav](#lnav)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-05-22 18:43_|
 ****************************************
 # 日志系统
 > [码农翻身: 一个著名的日志系统是怎么设计出来的？ ](https://mp.weixin.qq.com/s?__biz=MzAxOTc0NzExNg==&mid=2665513967&idx=1&sn=5586ce841a7e8b39adc2569f0eb5bb45&chksm=80d67bacb7a1f2ba38aa37620d273dfd7d7227667df556d36c84d125cafd73fef16464288cf9&scene=21#wechat_redirect)`深刻的理解了日志系统的来源以及相关关系`  
@@ -45,7 +45,7 @@ categories:
 
 > [lombok+slf4j+logback SLF4J和Logback日志框架详解](http://www.cnblogs.com/diegodu/p/6098084.html)
 
-> 目前来说, LogBack要好于Log4j [参考博客: 从Log4j迁移到LogBack的理由](https://blog.csdn.net/gaojian881/article/details/53957961)
+> 目前来说, LogBack要好于Log4j [参考: 从Log4j迁移到LogBack的理由](https://blog.csdn.net/gaojian881/article/details/53957961)
 
 - 个人体验:  logback 1.1.3 log4j 1.7.25
     - 在Java中
@@ -90,7 +90,7 @@ categories:
 > [参考博客](http://www.cnblogs.com/lixuwu/p/5811273.html)
 
 ### 根节点 <configuration> 属性
-- _scan_ : 当此属性设置为true时，配置文件如果发生改变，将会被重新加载，默认值为true。
+- _scan_ : 当此属性设置为true时，配置文件如果发生改变，将会被`重新加载`，默认值为true。
 - _scanPeriod_ : 设置监测配置文件是否有修改的时间间隔，如果没有给出时间单位，默认单位是毫秒。当scan为true时，此属性生效。默认的时间间隔为1分钟。
 - _debug_ : 当此属性设置为true时，将打印出logback内部日志信息，实时查看logback运行状态。默认值为false。
 
@@ -103,7 +103,7 @@ categories:
 ### 设置上下文名称：<contextName>
 每个logger都关联到logger上下文，默认上下文名称为“default”。但可以使用`<contextName>`设置成其他名字，用于区分不同应用程序的记录。一旦设置，不能修改。
 ```xml
-    <configuration scan="true" scanPeriod="60 seconds" debug="false">
+    <configuration>
       <contextName>myAppName</contextName>
       <!-- 其他配置省略-->
     </configuration> 
@@ -112,7 +112,7 @@ categories:
 用来定义变量值的标签，`<property>` 有两个属性，name和value；其中name的值是变量的名称，value的值时变量定义的值。通过`<property>`定义的值会被插入到logger上下文中。
 定义变量后，可以通过`${}`来使用变量。例如使用`<property>`定义上下文名称，然后在`<contentName>`设置logger上下文时使用。
 ```xml
-    <configuration scan="true" scanPeriod="60 seconds" debug="false">
+    <configuration>
       <property name="APP_Name" value="myAppName" /> 
       <contextName>${APP_Name}</contextName>
       <!-- 其他配置省略-->
@@ -122,7 +122,7 @@ categories:
 两个属性 key:标识此`<timestamp>` 的名字；datePattern：设置将当前时间（解析配置文件的时间）转换为字符串的模式，遵循`java.txt.SimpleDateFormat`的格式。
 例如将解析配置文件的时间作为上下文名称：
 ```xml
-    <configuration scan="true" scanPeriod="60 seconds" debug="false"> 
+    <configuration> 
       <timestamp key="bySecond" datePattern="yyyyMMdd'T'HHmmss"/> 
       <contextName>${bySecond}</contextName> 
       <!-- 其他配置省略--> 
@@ -141,14 +141,20 @@ categories:
         - 是否向上级loger传递打印信息。默认是true。
 - `<loger>`可以包含零个或多个`<appender-ref>`元素，标识这个appender将会添加到这个loger。
 
-********
+- 配置包日志级别 `<logger name="com.github.kuangcp.hi" level="DEBUG"/>`
+
+
+************************
+
 - `<root>`
     - 也是`<loger>`元素，但是它是根loger。只有一个level属性，应为已经被命名为"root".
     - `level:`
         - 用来设置打印级别，大小写无关：TRACE, DEBUG, INFO, WARN, ERROR, ALL 和 OFF，不能设置为INHERITED或者同义词NULL。
         - 默认是DEBUG。
 - `<root>`可以包含零个或多个`<appender-ref>`元素，标识这个appender将会添加到这个loger。
-**********
+
+************************
+
 `测试类：`
 ```java
     public class LogbackDemo { 
@@ -381,9 +387,16 @@ _4.另外还有SocketAppender、SMTPAppender、DBAppender、SyslogAppender、Sif
 > [Java 调整格式日志输出](https://www.jb51.net/article/88937.htm)
 
 1. 日志记录方式, 注意格式的正确, 否则, 错误会被隐藏
-    - [Github: CorrectLog.java](https://github.com/kuangcp/JavaBase/blob/master/java-classfile/src/main/java/log/CorrectLog.java)
+    - [Github: CorrectLog.java](https://github.com/Kuangcp/JavaBase/blob/class/src/test/java/log/CorrectLogTest.java)
 
-1. 在Springboot中指定包的日志等级 `logging.level.com.github.kuangcp.service = DEBUG`
+1. 在Springboot中指定包的日志等级 `logging.level.com.xxx = DEBUG`
+
+1. [日志包间互相依赖导致 StackOverflowError](https://www.slf4j.org/codes.html#log4jDelegationLoop)
+    -  log4j-over-slf4j.jar AND slf4j-log4j12.jar 
+    -  jcl-over-slf4j.jar AND slf4j-jcl.jar 
+    - [log4j-over-slf4j与slf4j-log4j12共存stack overflow异常分析](https://blog.csdn.net/kxcfzyk/article/details/38613861)
+    - 解决方案就是利用 Maven Helper, 分析所有的Dependency, 找到上述两组并存的情况, exclude一方就解决了
+    - 或者 通过 `mvn dependency:tree` 手动分析和手动exclude 
 
 ********************
 

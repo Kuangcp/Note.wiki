@@ -8,7 +8,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Gradle](#gradle)
     1. [书籍](#书籍)
     1. [发行版本列表](#发行版本列表)
@@ -17,9 +17,12 @@ categories:
     1. [Chocolate](#chocolate)
     1. [Docker安装](#docker安装)
     1. [手动配置](#手动配置)
-    1. [使用Wrapper](#使用wrapper)
+    1. [Wrapper](#wrapper)
     1. [CUI使用](#cui使用)
         1. [命令行选项](#命令行选项)
+        1. [动作](#动作)
+            1. [build](#build)
+            1. [test](#test)
         1. [守护进程](#守护进程)
 1. [配置](#配置)
     1. [全局配置文件](#全局配置文件)
@@ -31,27 +34,27 @@ categories:
         1. [配置镜像源](#配置镜像源)
         1. [插件](#插件)
             1. [Lombok](#lombok)
-            1. [Maven](#maven)
+            1. [Maven Publish](#maven-publish)
             1. [shadowJar](#shadowjar)
             1. [docker](#docker)
             1. [protobuf-gradle-plugin](#protobuf-gradle-plugin)
     1. [setting.gradle](#settinggradle)
 1. [Gradle多模块的构建](#gradle多模块的构建)
     1. [另一种多模块的构建方式](#另一种多模块的构建方式)
-1. [部署](#部署)
-    1. [War包](#war包)
-    1. [Jar包](#jar包)
-    1. [上传至构建仓库](#上传至构建仓库)
+1. [使用](#使用)
+    1. [安装到本地仓库](#安装到本地仓库)
+    1. [上传至构件仓库](#上传至构件仓库)
+1. [打包部署](#打包部署)
     1. [构建Docker镜像](#构建docker镜像)
-        1. [第二种插件方式](#第二种插件方式)
+        1. [插件方式构建Docker镜像](#插件方式构建docker镜像)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-05-05 00:58_|
 ****************************************
 
 # Gradle
 > [Official Guide](https://gradle.org/guides/?q=JVM) | [tutorials](https://www.tutorialspoint.com/gradle/index.htm)  
 
-> [参考博客: 零散知识点总结(1) - Gradle 使用配置总结](https://www.jianshu.com/p/47cbbb4eab13)
+> [参考: 零散知识点总结(1) - Gradle 使用配置总结](https://www.jianshu.com/p/47cbbb4eab13)
 
 > [Github: Gradle samples](https://github.com/gradle/gradle/tree/master/subprojects/docs/src/samples)
 ******************************
@@ -104,11 +107,11 @@ categories:
 
 1. 解压到任意目录, 并将 bin 目录加入 环境变量即可
 
-## 使用Wrapper
-> 类似于 Maven 的 mvnw 脚本
+## Wrapper
+> [The Gradle Wrapper](https://docs.gradle.org/current/userguide/gradle_wrapper.html)
 
-> 在使用IDE生成项目的时候，可以选择gradle的执行目录，可以选`gradle wrapper` 也可以选自己下载解压的完整包  
-> 如果使用的不是这个wrapper，那么别人在下载项目后，运行gradle命令就要先安装gradle，使用wrapper更好
+类似于 Maven 的 mvnw 脚本 在使用IDE生成项目的时候，可以选择gradle的执行目录，可以选`gradle wrapper` 也可以选自己下载解压的完整包  
+如果使用的不是这个wrapper，那么别人在下载项目后，运行gradle命令就要先安装gradle，使用wrapper更好  
 
 ```groovy
    task wrapper(type: Wrapper){
@@ -119,7 +122,9 @@ categories:
 ```
 - 运行 gradle wrapper 一次即可开始使用包装器的脚本来构建项目了
 - 生成gradle包管理器：`gradle wrapper --gradle-version 2.0`
-***************************************
+
+************************
+
 ## CUI使用
 ### 命令行选项
 - `tasks` : 输出所有建立的task
@@ -133,6 +138,15 @@ categories:
 - `-i,--info` : 打印info级别的输出
 - `-s,--stacktrace`: 输出错误栈
 - `-q,--quiet`:减少构建出错时打印的错误信息
+
+### 动作
+#### build
+
+#### test 
+
+- gradle test -Dtest.single=YourTestClass
+- gradle test --tests org.somewhere.MyTestClass
+- gradle test --tests org.somewhere.MyTestClass.my_test_case
 
 ### 守护进程
 
@@ -149,8 +163,8 @@ _~/.gradle/init.gradle_
 ```Groovy
     allprojects{
         repositories {
-            def ALIYUN_REPOSITORY_URL = 'http://maven.aliyun.com/nexus/content/groups/public'
-            def ALIYUN_JCENTER_URL = 'http://maven.aliyun.com/nexus/content/repositories/jcenter'
+            def ALIYUN_REPOSITORY_URL = 'https://maven.aliyun.com/nexus/content/groups/public'
+            def ALIYUN_JCENTER_URL = 'https://maven.aliyun.com/nexus/content/repositories/jcenter'
             all { 
                 ArtifactRepository repo ->
                 if(repo instanceof MavenArtifactRepository){
@@ -188,7 +202,7 @@ _~/.gradle/init.gradle_
 运行：`gradle -q helloworld`
 
 **************************
-> 初始化新项目  [doc:building java application](https://guides.gradle.org/building-java-applications/) 或者直接使用 gradle init 交互式新建一个项目
+> 初始化新项目  [Doc:building java application](https://guides.gradle.org/building-java-applications/) 或者直接使用 gradle init 交互式新建一个项目
 
 ********************************
 
@@ -251,47 +265,69 @@ Gradle 中取代 compile 的方式, 使用范围比 compile 略小, 比如
 C 项目就能使用 A 中的类了
 
 ***************
+
 > Java applications
 
 就是 Java 上加上了 MainClass 的配置, 使得打包的jar包可执行
 
-**************
-其他依赖方式: 
->1. 使用本地jar依赖 `implementation files('lib/ojdbc-14.jar')`  lib 与 src 为同级目录  
->1. 项目间依赖 `implementation project(':projectName')`
+************************
+
+> 其他依赖方式: 
+
+1. 使用本地jar依赖 `implementation files('lib/ojdbc-14.jar')`  lib 与 src 为同级目录  
+1. 项目间依赖 `implementation project(':projectName')`
+1. 本地目录依赖
+    ```groovy
+    repositories {
+        flatDir {
+            dirs 'libs'
+        }
+    }
+    ```
 
 *********************
 
 #### 依赖排除以及指定依赖版本
+
+1. 在 configuration 中排除 
 ```groovy
-    // 依赖排除
-    compile(''){
-        exclude group: '' // 按group排除
-        exclude module: '' // 按 artifact 排除
-        exclude grop: '', module: '' // 按 group artifact 排除
+    configurations {
+        compile.exclude module: 'commons'
+        all*.exclude group: 'org.gradle.test.excludes', module: 'reports'
     }
-    // 全局依赖排除
-    all*.exclude group:'org.unwanted', module: 'iAmBuggy'
+```
+1. 在具体的某个dependency中排除
+```groovy
+    dependencies{
+        // 依赖排除
+        compile(''){
+            exclude group: '' // 按group排除
+            exclude module: '' // 按 artifact 排除
+            exclude grop: '', module: '' // 按 group artifact 排除
+        }
+        // 全局依赖排除
+        all*.exclude group:'org.unwanted', module: 'iAmBuggy'
 
-    // 禁用依赖传递
-    compile('com.zhyea:ar4j:1.0') {
-	    transitive = false
-    }
-    
-    configurations.all {
-        transitive = false
-    }
+        // 禁用依赖传递
+        compile('com.zhyea:ar4j:1.0') {
+            transitive = false
+        }
+        
+        configurations.all {
+            transitive = false
+        }
 
-    // 强制使用指定版本的依赖
-    compile('com.zhyea:ar4j:1.0') {
-        force = true
-    }
-    // 始终使用最新的依赖,  若 1.+ 则是 1.xx版本的最新版
-    compile 'com.zhyea:ar4j:+'
-    
-    configurations.all {
-        resolutionStrategy {
-            force 'org.hamcrest:hamcrest-core:1.3'
+        // 强制使用指定版本的依赖
+        compile('com.zhyea:ar4j:1.0') {
+            force = true
+        }
+        // 始终使用最新的依赖,  若 1.+ 则是 1.xx版本的最新版
+        compile 'com.zhyea:ar4j:+'
+        
+        configurations.all {
+            resolutionStrategy {
+                force 'org.hamcrest:hamcrest-core:1.3'
+            }
         }
     }
 ```
@@ -316,7 +352,7 @@ C 项目就能使用 A 中的类了
 
 ###  配置镜像源
 **阿里云**
-> [参考博客: 配置Gradle的镜像为阿里云镜像](https://tvzr.com/change-the-mirror-of-gradle-to-aliyun.html)
+> [参考: 配置Gradle的镜像为阿里云镜像](https://tvzr.com/change-the-mirror-of-gradle-to-aliyun.html)
 
 > **当前项目的build.gradle**
 ```Groovy
@@ -356,9 +392,8 @@ C 项目就能使用 A 中的类了
 #### Lombok
 > [详细](/Java/Tool/Lombok.md)
 
-#### Maven 
-- `apply plugin: "maven"` 然后就能执行 install等命令了
-- gradle 4.8 用不了 [需要这种方式](https://blog.csdn.net/mxw2552261/article/details/78640338)
+#### Maven Publish
+- [Maven Publish Plugin](https://docs.gradle.org/current/userguide/publishing_maven.html)
 
 #### shadowJar 
 > 打包为 fat jar 也就是包含所有依赖jar的jar包
@@ -441,14 +476,30 @@ C 项目就能使用 A 中的类了
 - [参考更为规范的多项目构建](https://github.com/someok/gradle-multi-project-example)
 
 ******************************************************
-# 部署
-## War包
+# 使用
+## 安装到本地仓库
+> 含源码 install 或 deploy
 
-## Jar包
-- Gradle默认是只会打包源码，并不会打包依赖（为了更方便依赖的作用）
-    - [shadow插件官网文档](http://imperceptiblethoughts.com/shadow/)
+```groovy
+    apply plugin: "maven-publish"
 
-## 上传至构建仓库
+    // publish with source code
+    task sourceJar(type: Jar) {
+        from sourceSets.main.allJava
+    }
+    publishing {
+        publications {
+            mavenJava(MavenPublication) {
+                from components.java
+                artifact sourceJar {
+                    classifier "sources"
+                }
+            }
+        }
+    }
+```
+
+## 上传至构件仓库
 > [Official Doc](https://docs.gradle.org/current/userguide/publishing_overview.html)
 
 > 特别注意使用gpg, 如果按这下面的一堆文档跟着做的话你要保证你的gpg小于等于2.0版本, 不然就卡在这里了
@@ -458,6 +509,58 @@ C 项目就能使用 A 中的类了
 > [官方文档](http://central.sonatype.org/pages/gradle.html)
 > [参考博客](http://blog.csdn.net/h3243212/article/details/72374363#%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98)
 > [最简单的方式就是利用码云等平台创建私服 ](https://blog.csdn.net/kcp606/article/details/79675590)
+
+************************
+
+# 打包部署
+> [参考: Building Java Applications](https://guides.gradle.org/building-java-applications/)
+
+**不依赖Jar的项目**
+1. 依据模板新建项目 `gradle init --type java-application` 
+    ```groovy
+        // 主要是如下配置
+        plugins {
+            // Apply the java plugin to add support for Java
+            id 'java'
+            // Apply the application plugin to add support for building an application
+            id 'application'
+        }
+        // Define the main class for the application
+        mainClassName = 'App'
+    ```
+1. add this config to build.gradle
+    ```groovy
+        jar {
+            manifest {
+                attributes 'Main-Class': 'base.Main'
+            }
+        }
+    ```
+1. run : `gradle clean jar && java -jar file`   
+
+**依赖Jar的项目**
+- Gradle默认是只会打包源码，并不会打包依赖
+
+> 原生方式打包含依赖的Jar,并设置mainClass
+```groovy
+    task uberJar(type: Jar) {
+        archiveClassifier = 'all-dependency'
+
+        from sourceSets.main.output
+
+        dependsOn configurations.runtimeClasspath
+        from {
+            configurations.runtimeClasspath.findAll { it.name.endsWith('jar') }.collect { zipTree(it) }
+        }
+
+        manifest {
+            attributes 'Main-Class': 'com.xxx.Main'
+        }
+    }
+```
+
+> 通过插件
+- [shadow插件官网文档](http://imperceptiblethoughts.com/shadow/)
 
 ## 构建Docker镜像
 > [用 Docker、Gradle 来构建、运行、发布一个 Spring Boot 应用](http://www.importnew.com/24671.html)
@@ -491,6 +594,7 @@ _build.gradle_
         }
     }
 ```
+
 _Dockerfile_
 ```dockerfile
     FROM frolvlad/alpine-oraclejdk8:slim
@@ -503,6 +607,6 @@ _Dockerfile_
 - `gradle buildDocker` 即可构建镜像
 - 运行 `docker run --name web --link postgre:db -p 5678:8889 -it 镜像` 注意其中要关联PostgreSQL的容器
 
-### 第二种插件方式
+### 插件方式构建Docker镜像
 > [参考  通过Gradle使用Docker部署 Spring Boot项目](https://www.jianshu.com/p/7571fa3b394c)
 

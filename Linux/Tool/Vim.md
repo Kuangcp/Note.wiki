@@ -8,10 +8,11 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Vim](#vim)
     1. [Tips](#tips)
     1. [基本配置](#基本配置)
+        1. [GVim](#gvim)
     1. [基础操作](#基础操作)
         1. [跳转](#跳转)
             1. [高级跳转](#高级跳转)
@@ -19,34 +20,38 @@ categories:
         1. [复制粘贴](#复制粘贴)
         1. [插入模式](#插入模式)
         1. [命令模式](#命令模式)
-    1. [语言插件](#语言插件)
+    1. [插件管理](#插件管理)
+1. [定制化](#定制化)
     1. [vim-init](#vim-init)
     1. [spf13](#spf13)
     1. [SpaceVim](#spacevim)
     1. [space-vim](#space-vim)
 
-**目录 end**|_2019-05-10 18:10_|
+**目录 end**|_2020-04-27 23:42_|
 ****************************************
 # Vim 
-> 学习曲线很高，但是学会熟练使用后就效率很高
+> 学习曲线很高，但是学会熟练使用后就效率很高 `官方教程程序 vimtutor`
 
 - [vim galore](https://github.com/mhinz/vim-galore)
 - [Vim galore 中文翻译](https://github.com/wsdjeg/vim-galore-zh_cn)
 
-> [bytefluent.com/vivify](http://bytefluent.com/vivify/)方便的自制主题
+> [bytefluent.com/vivify](http://bytefluent.com/vivify/) `方便的自制主题`
+
+> [vim教程网](https://vimjc.com/)
 
 ## Tips
 1. 误按 `Ctrl S` 终止屏幕输出（即停止回显）你敲的依然有效，只是看不见 `Ctrl Q` 即可恢复
 
 1. `/usr/share/vim/vim80/macros/less.sh` vim 版 less 
     - 具备语法高亮 路径中间是依据vim版本来的, 按实际情况改动
-1. vim 中粘贴内容时被自动缩进, 导致大量空格
-    1. 先执行 `:set paste` 命令,然后粘贴
-    1. 关闭 paste 模式 `:set nopaste`
+
+1. 设置默认编辑器 `export EDITOR=/usr/bin/vim`
+
+1. vim 会导致文件 inode 变更 [why inode value changes when we edit in “vi” editor?](https://unix.stackexchange.com/questions/36467/why-inode-value-changes-when-we-edit-in-vi-editor)
 
 ************************
 
-`vim配置`
+`配置文件优先级`
 - 系统 vimrc 文件: `$VIM/vimrc`
 - 用户 vimrc 文件: `$HOME/.vimrc`
 - 第二用户 vimrc 文件: `~/.vim/vimrc`
@@ -55,36 +60,19 @@ categories:
 - $VIM 预设值: `/usr/share/vim`
 
 ## 基本配置
-- 在文件 全局：`/etc/vim/vimrc` 先备份一下 `sudo cp /etc/vim/vimrc /etc/vim/vimrc.bak`
-	- 或者当前用户：`~/.vimrc` 中添加如下内容
+1. 全局修改 ：`/etc/vim/vimrc`
+1. 或者配置放在 `/etc/vim/vimrc.local`
+    - 然后在 `/etc/vim/vimrc` 中添加:
+    ```sh
+    if filereadable("/etc/vim/vimrc.local")
+        source /etc/vim/vimrc.local
+    endif
+    ```
+1. 或者当前用户：`~/.vimrc` [个人vim配置](https://github.com/Kuangcp/Configs/blob/master/Linux/vimrc.local)
 
-```vim
-set showcmd		" Show (partial) command in status line.
-set autowrite		" Automatically save before commands like :next and :make
-set nocompatible
-set number
-filetype on 
-syntax on
-set history=1000
-set autoindent
-set smartindent
-set tabstop=4
-set expandtab
-set shiftwidth=4
-set showmatch
-set guioptions=T
-set ruler
-set hls
-set backspace=2
-imap jk <Esc> 
+************************
 
-set relativenumber " 设置相对行号
-" 逗号后追加空格
-inoremap , ,<space>  
-```
-**********************************************
-> GVim
-
+### GVim
 **~/.gvimrc**
 ```
 :set guifont=IBM\ Plex\ Mono\ 12
@@ -99,7 +87,7 @@ syntax on
 
 - v 可视化操作
 
-> [参考博客: vim中执行shell命令小结](https://blog.csdn.net/topgun_chenlingyun/article/details/8013115)
+> [参考: vim中执行shell命令小结](https://blog.csdn.net/topgun_chenlingyun/article/details/8013115)
 
 ### 跳转
 - K J H L 上下左右
@@ -143,13 +131,13 @@ syntax on
 
 | 参数 | 含义 |
 |:----|:----|
-| range | 指的是范围 1,5 指的是1-5行; `1,$`或是`1,%` 则是第一行到最后一行; `.,5`当期行到第5行
-| pattern |	就是要被替换掉的字串，可以用 regexp 來表示。
-| string | 匹配到 pattern 的字符串替换为 string
-| c | confirm，每次替换前先询问
-| e | 不显示error
-| g | global 全局
-| i | ignore 不分大小写。
+| range    | 指的是范围 1,5 指的是1-5行; `1,$`或是`1,%` 则是第一行到最后一行; `.,5`当期行到第5行
+| pattern  | 就是要被替换掉的字串，可以用 regexp 來表示。
+| string   | 匹配到 pattern 的字符串替换为 string
+| c        | confirm，每次替换前先询问
+| e        | 不显示error
+| g        | global 全局
+| i        | ignore 不分大小写。
 
 > % 是目前編輯的文章，# 是前一次編輯的文章, . 表示当前行
 
@@ -160,6 +148,10 @@ syntax on
     - `yn` 加换行 等效
 - `"+nyy` 同理复制n行，操作系统级的剪贴板
     - `"+yn` 等效
+
+1. vim 中粘贴内容时被自动缩进, 导致大量空格
+    1. 先执行 `:set paste` 命令,然后粘贴
+    1. 关闭 paste 模式 `:set nopaste`
 
 *********
 
@@ -184,12 +176,23 @@ syntax on
 - `:q!` 放弃所有修改，退出
 - `wq` `x` 先保存后退出
 
-********************
-## 语言插件
-> vim-python   
-> vim-go 
+> 先 q 再 : 就会显示最近的命令
 
-****************
+
+************************
+
+## 插件管理
+> [vim-plug](https://github.com/junegunn/vim-plug)  
+
+> [参考: VIM插件推荐](https://zhuanlan.zhihu.com/p/58816186)  
+
+> 语言插件
+- vim-python   
+- vim-go 
+
+************************
+
+# 定制化
 ## vim-init
 > [Github:](https://github.com/skywind3000/vim-init)
 
@@ -197,10 +200,10 @@ syntax on
 - [official site](http://vim.spf13.com/)
 
 ## SpaceVim
-> [参考博客: SpaceVim 中文手册](https://ruby-china.org/topics/32020)`主要看评论, 两个作者理念不同`
-> [参考博客: 如何评价Vim配置文件SpaceVim?](https://www.zhihu.com/question/54270182)
+> [参考: SpaceVim 中文手册](https://ruby-china.org/topics/32020)`主要看评论, 两个作者理念不同`
+> [参考: 如何评价Vim配置文件SpaceVim?](https://www.zhihu.com/question/54270182)
 
-- [Space Vim](https://github.com/topics/spacevim)`把Vim玩上天了`
+- [Space Vim](https://github.com/topics/spacevim)
     - [GitBook : Space Vim Guide](https://legacy.gitbook.com/book/everettjf/spacevimtutorial/details)
     - [quick start](https://spacevim.org/quick-start-guide/)
     - [中文 文档](https://spacevim.org/cn/documentation/)

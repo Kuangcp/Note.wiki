@@ -1,5 +1,5 @@
 ---
-title: HashMap
+title: Java中的HashMap
 date: 2019-04-16 15:35:58
 tags: 
 categories: 
@@ -7,28 +7,29 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [HashMap](#hashmap)
     1. [结构](#结构)
     1. [构造函数](#构造函数)
-    1. [put()](#put)
-    1. [resize()](#resize)
-    1. [get()](#get)
-    1. [remove()](#remove)
+    1. [put](#put)
+    1. [resize](#resize)
+    1. [get](#get)
+    1. [remove](#remove)
     1. [HashMap 与 HashTable](#hashmap-与-hashtable)
     1. [总结](#总结)
 1. [Tips](#tips)
-    1. [死循环问题](#死循环问题)
+    1. [扩容死循环问题](#扩容死循环问题)
+    1. [栈溢出问题](#栈溢出问题)
 
-**目录 end**|_2019-04-25 23:52_|
+**目录 end**|_2020-04-27 23:42_|
 ****************************************
 # HashMap 
 > [API: HashMap](https://docs.oracle.com/javase/8/docs/api/java/util/HashMap.html)
 
-> [参考博客: 死磕 java集合之HashMap源码分析](https://juejin.im/post/5cb163bee51d456e46603dfe#heading-17)  
+> [参考: 死磕 java集合之HashMap源码分析](https://juejin.im/post/5cb163bee51d456e46603dfe#heading-17)  
 > [Java HashMap工作原理及实现 ](http://yikun.github.io/2015/04/01/Java-HashMap%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86%E5%8F%8A%E5%AE%9E%E7%8E%B0/)  
 > [HashMap 怎么 hash？又如何 map？](https://my.oschina.net/editorial-story/blog/2396106)  
-> [参考博客: Java 8系列之重新认识HashMap](https://zhuanlan.zhihu.com/p/21673805)
+> [参考: Java 8系列之重新认识HashMap](https://zhuanlan.zhihu.com/p/21673805)
 
 > 注意: JDK1.8 才引入了红黑树的实现
 >> 最坏时间复杂度从O（n）到O（logn）, 一定程度上避免了哈希碰撞导致的DOS攻击
@@ -37,6 +38,7 @@ categories:
 HashMap的数据结构是 数组(称为bucket)加单链表 (数组是只放一个Node对象, 单链表是为了放通过hash计算得到的index一致的元素包装成的Node对象)
 
 ![](https://raw.githubusercontent.com/Kuangcp/ImageRepos/master/Tech/Java/Collection/Map/HashMap.png)
+![HashMap主要数据结构](https://github.com/dragonhht/GitImgs/blob/master/Notes/HashMap_1.png?raw=true)
 
 这种设计的好处是, 如果 hash 足够分散, get 时的时间复杂度为 O(1), 反之则是 链表 O(n) 红黑树 O(log n)
 
@@ -47,8 +49,12 @@ HashMap的数据结构是 数组(称为bucket)加单链表 (数组是只放一�
 
 其中初始容量会根据 tableSizeFor 方法计算得到 大于初始容量的最小的2的指数值 3->4 4->8 ...
 
-## put() 
-> 得到 key 的数组下标 `(n - 1) & key 的 hash 值` n 为数组大小
+## put
+> 得到 key 的数组下标: `(n - 1) & key 的 hash 值`, 其中 n 为数组大小
+
+学习队列的时候有种简单的思路就是直接将 key 的值 对数组大小取余, 就得到了key的正确下标  
+但是HashMap采用这种设计的优点是性能更好,因为Java中的取余实际上是 `a - (a / b) * b`  
+使用与运算会更好, 并且为了数据足够分散, HashMap的数组大小都是2的指数, 是为了数据足够分散
 
 1. 计算key的hash值(先计算hashCode 然后进行 高低位做异或运算 (高16和低16做异或) `(h = key.hashCode()) ^ (h >>> 16)`)；
 1. `if` 桶（数组）大小为0，则初始化桶；
@@ -59,11 +65,12 @@ HashMap的数据结构是 数组(称为bucket)加单链表 (数组是只放一�
     1. `else` 则遍历桶对应的链表查找key是否存在于链表中；
         1. `if` 找到了对应key的节点，则转 `#` 流程；
         1. `if` 没找到对应key的节点，则尾插法插入节点 并判断是否需要树化；
-1. 如果插入了新节点，则数量加1并判断是否需要扩容；
+
+1. 每当插入新节点，则 ++size 并判断是否需要扩容, 扩容扩的是数组；
 
 - `#` 如果找到了对应key的元素，则判断是否需要替换旧值，并直接返回旧值；
 
-## resize()
+## resize
 1. 如果旧容量大于0，则新容量等于旧容量的2倍，但不超过最大容量2的30次方，新扩容阈值为旧扩容阈值的2倍；
 1. 创建一个新容量的桶；
 1. 移动元素
@@ -73,9 +80,9 @@ HashMap的数据结构是 数组(称为bucket)加单链表 (数组是只放一�
         - 例如桶的原大小4 , 节点的hash 3、7、11、15 `index = ((4-1) & hash)`
         - 扩容一次 3和11保持不变(因为`hash&oldCap == 0`)， 而 7和15要搬移到`(4-1) & hash + oldCap`中去 
 
-## get()
+## get
 
-## remove()
+## remove
 
 - [ ] 树相关的方法
 
@@ -105,13 +112,12 @@ HashMap的数据结构是 数组(称为bucket)加单链表 (数组是只放一�
 hashmap的实现原理，从负载因子，冲突处理，equals，hashcode一口气讲下来，中间没卡壳儿的。虽然这不是什么太高深的东西，但还是可以感觉得到理论基础特别扎实。  
 好多工作五六年的人解释不清楚equals和hashcode这两个函数在hashmap中干嘛用的。回答模式一般都是先从理论，原理层面把这个问题讲清楚，然后再从最佳实践方面讲一下不同的应用场景会涉及哪些问题，最后是他做过的项目怎么用的。
 
-- [ ] 线程安全么, 为什么不安全, 除了没有实现锁?
-> [参考博客: HashMap为什么是线程不安全的？](https://blog.csdn.net/mydreamongo/article/details/8960667)
+> [参考: HashMap为什么是线程不安全的？](https://blog.csdn.net/mydreamongo/article/details/8960667)
 
 数据竞争: put, resize, rehash, fail fast
 
-## 死循环问题
-> [参考博客: HashMap的死循环](https://www.jianshu.com/p/1e9cf0ac07f4)
+## 扩容死循环问题
+> [参考: HashMap的死循环](https://www.jianshu.com/p/1e9cf0ac07f4)
 
 ```java
     // JDK7 
@@ -172,3 +178,5 @@ hashmap的实现原理，从负载因子，冲突处理，equals，hashcode一�
 ```
 JDK8 扩容时采用的方式是将一个链表按原有顺序拆分成两个链表 而且采用的是尾插法, 即使是出现了并发问题, 只是重复执行了操作, 不会出现环
 
+## 栈溢出问题
+Flink 中 大量集合进行 union 操作时, 由于 HashMap空间不够而导致的 hashCode hash put 函数递归调用

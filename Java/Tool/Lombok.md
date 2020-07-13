@@ -8,7 +8,7 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [Lombok](#lombok)
     1. [何为Lombok](#何为lombok)
     1. [为什么要用](#为什么要用)
@@ -24,8 +24,9 @@ categories:
         1. [POJO常用](#pojo常用)
         1. [日志相关](#日志相关)
         1. [异常相关](#异常相关)
+1. [实现原理](#实现原理)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-04-27 23:42_|
 ****************************************
 # Lombok
 
@@ -33,14 +34,15 @@ categories:
 > [Github: lombok](https://github.com/rzwitserloot/lombok) | [Official site](https://projectlombok.org/)
 
 ## 为什么要用
-> 简化JavaBean 更为直观 省去了Setter Getter toString hashCode 构造器等方法  
-> 一定有人就会跳出来说 在IDE中几个快捷键的事情,何必这么复杂, 
->> 那他们一定是没有遇到修改的时候吧, 改个属性的名字,类型, 对应的方法你需要改吧, 但是使用lombok就不用担心了
+> 简化 JavaBean 省去了 Setter Getter toString hashCode 等方法，提供 生成构造器 Builder Log 等功能
 
 ## 为什么不要用
+> 破坏了阅读代码的完整性, 当使用了构造器这样的注解, 如果想通过看构造器的引用方来找到调用方, 这时候是没有办法的 只能通过查看类的所有引用方再一个个找  
+> 常见IDE都没有原生支持, 必须要安装对应的插件才能正常编译运行项目  
 
 ## 个人见解
-> Lombok在IDE中安装插件是为了编译和构建中能够动态的添加Getter Setter 等方法, 而在Maven或者Gradle中添加是为了注解能够引用得到??
+> Lombok在IDE中安装插件是为了编译和构建中能够动态的添加Getter Setter 等方法  而在Maven或者Gradle中添加是为了引入注解的包  
+> 取决于团队风格，用不用都不是大问题 `Java14` 新出的 `record` 类型也能满足lombok部分需求
 
 ************************************************
 
@@ -107,6 +109,7 @@ _添加依赖_
 ## Gradle 
 
 > [使用Lombok的正确方式](https://stackoverflow.com/questions/50519138/annotationprocessor-gradle-4-7-configuration-doesnt-run-lombok)   
+
 > [gradle lombok plugin](https://projectlombok.org/setup/gradle)  
 > [Official Guide](https://docs.gradle.org/4.7-rc-1/userguide/java_plugin.html#sec:java_compile_avoidance)  
 
@@ -122,12 +125,18 @@ _添加依赖_
 - [Lombok 注解在线帮助文档](http://projectlombok.org/features/index)
 
 ## 注解使用
+
 ### POJO常用
-- `@Data` ：注解在类上；提供类所有属性的 getter 和 setter 方法，此外还提供了equals、canEqual、hashCode、toString 方法
-- `@Setter`：注解在属性上；为属性提供 setter 方法
-- `@Getter`：注解在属性上；为属性提供 getter 方法
-- `@NoArgsConstructor`：注解在类上；为类提供一个无参的构造方法
-- `@AllArgsConstructor`：注解在类上；为类提供一个全参的构造方法
+
+| 注解 | 范围 | 功能 |
+|:---|:--- |:--- |
+| @Data| 类 | Getter Setter RequiredArgsConstructor ToString EqualsAndHashCode 的集合
+| @Setter| 类 | 为属性提供 setter 方法
+| @Getter| 类 | 为属性提供 getter 方法
+| @NoArgsConstructor| 类 | 为类提供一个无参的构造方法
+| @AllArgsConstructor| 类 | 为类提供一个全参的构造方法
+| @Builder| 类 方法 构造器 | 生成 构造器模式 模板代码
+| @Delegate| 属性,方法 | 将属性的方法委派到当前对象上 常用于嵌套的POJO
 
 ### 日志相关
 > [Official log](https://projectlombok.org/features/log)
@@ -151,4 +160,9 @@ _添加依赖_
 
 ### 异常相关
 1. [@SneakyThrows](https://projectlombok.org/features/SneakyThrows)
+
+# 实现原理
+> [参考: Lombok原理分析与功能实现 ](https://blog.mythsman.com/2017/12/19/1/)  
+
+Lombok的注解都是编译期源码注解(RetentionPolicy.SOURCE), 运行期是拿不到这些注解的
 

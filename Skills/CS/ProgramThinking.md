@@ -7,15 +7,14 @@ categories:
 ---
 
 **目录 start**
- 
+
 1. [开发思想](#开发思想)
     1. [抽象](#抽象)
-    1. [命令式编程和响应式编程](#命令式编程和响应式编程)
-        1. [命令式编程](#命令式编程)
-        1. [响应式编程](#响应式编程)
-    1. [面向过程](#面向过程)
-    1. [面向对象](#面向对象)
-        1. [OOP](#oop)
+    1. [编程范式](#编程范式)
+    1. [编程思想](#编程思想)
+        1. [面向过程](#面向过程)
+        1. [面向对象](#面向对象)
+            1. [OOP](#oop)
         1. [面向过程和面向对象的对比](#面向过程和面向对象的对比)
     1. [DDD 领域驱动设计](#ddd-领域驱动设计)
         1. [聚合](#聚合)
@@ -42,8 +41,14 @@ categories:
         1. [FindBugs](#findbugs)
         1. [阿里巴巴的代码检查](#阿里巴巴的代码检查)
     1. [配置文件](#配置文件)
+    1. [软件版本](#软件版本)
+1. [编程语言](#编程语言)
+    1. [类型之分](#类型之分)
+        1. [解释型和编译型](#解释型和编译型)
+        1. [强类型和弱类型](#强类型和弱类型)
+        1. [动态和静态类型](#动态和静态类型)
 
-**目录 end**|_2019-04-19 15:38_|
+**目录 end**|_2020-04-27 23:42_|
 ****************************************
 # 开发思想
 > 有关开发的理论性思想,编写,测试,部署等
@@ -62,35 +67,22 @@ categories:
 
 - [计算机科学中抽象的好处与问题—伪共享实例分析](http://ifeve.com/%e8%ae%a1%e7%ae%97%e6%9c%ba%e7%a7%91%e5%ad%a6%e4%b8%ad%e6%8a%bd%e8%b1%a1%e7%9a%84%e5%a5%bd%e5%a4%84%e4%b8%8e%e9%97%ae%e9%a2%98-%e4%bc%aa%e5%85%b1%e4%ba%ab%e5%ae%9e%e4%be%8b%e5%88%86%e6%9e%90/)`计算机科学中的任何问题都可以通过加上一层间接层来解决，这是很正确的，但是也正是因为一层一层的抽象和包装，导致出了问题后很难定位，你都不知道问题究竟是出现在哪一层。所以要想提高技术水平不仅要知其然（看得见最顶层的包装）也要知其所以然（看得见底层的包装），每一层如果都懂或者说了解一些，那么出了问题很大程度上都可以凭直觉定位，即使不能凭直觉也可以通过各种手段debug，只会最顶层的抽象很多时候就只能望bug兴叹了。`
 
+************************
 
-## 命令式编程和响应式编程
-
-### 命令式编程
-> 编写改变状态的一条条命令
-
-### 响应式编程
-> [ReactiveX](http://reactivex.io/intro.html)
-
-组合异步的序列
-设计模式是 观察者模式的扩展, 数据结构是序列串流, 避免了并发, 是非阻塞的
-
-数据流驱动
-
-
-异步
-- 非阻塞
-    - 不是 (同步非阻塞 : 当时不阻塞后续回调) 而是异步
-
-多路复用
+## 编程范式
+> [编程范式详情](/Skills/ProgrammingParadigm.md)
 
 *********************
-## 面向过程
+## 编程思想
+### 面向过程
 > 只有数据和函数, 使用函数改变数据状态
 
-## 面向对象
+一种以过程为中心的编程思想
+
+### 面向对象
 > OO  Object Oriented
 
-> [参考博客: 再见面向对象编程？](http://www.jdon.com/48231)
+> [参考: 再见面向对象编程？](http://www.jdon.com/48231)
 
 > 思考:
 >- 遇到需求时, 先分析需要哪些独立的实体, 然后分析用户的行为, 行为就是API
@@ -99,9 +91,10 @@ categories:
 >>- 例如 `活动` 具有 开始时间和结束时间 的需求, 如果只用时间去设计行为的话, 测试的时候就需要去模拟那些时间, 如果引入`状态`这个属性(开启,关闭)
 >>- 就可以方便的调试了, 只需更改这个状态即可控制 活动 这个对象的行为, 当然, 变化的时间也是通过控制 `状态` 来控制 活动 的
 
-`编写出完成需求的代码不难, 难的是写出, 优雅, 简洁, 设计良好, 可读性, 扩展性高的代码`
+- 面向对象被广泛应用于大型项目, 但是大型项目也不应只有这一种设计思想
+- `编写出完成需求的代码不难, 难的是写出, 优雅, 简洁, 设计良好, 可读性, 扩展性高的代码`
 
-### OOP
+#### OOP
 > [维基 OOP](https://en.wikipedia.org/wiki/Object-oriented_programming) | [中文版](https://zh.wikipedia.org/wiki/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1)
 
 ### 面向过程和面向对象的对比
@@ -125,8 +118,8 @@ categories:
 
 > [参考博客](http://kb.cnblogs.com/page/117717/) | [讨论](http://www.cnblogs.com/netfocus/p/3307971.html) | [基础](http://www.cnblogs.com/netfocus/archive/2011/10/10/2204949.html)
 
-> [参考博客: 危险的DDD聚合根](http://www.cnblogs.com/netfocus/archive/2012/09/08/2676985.html) 初步感受是DDD禁不起变化, 必须要在起初就设计好一个完备的体系
-> [参考博客: DDD应用的思考](http://www.jdon.com/47313)`提出了关于领域设计的困惑`
+> [参考: 危险的DDD聚合根](http://www.cnblogs.com/netfocus/archive/2012/09/08/2676985.html) 初步感受是DDD禁不起变化, 必须要在起初就设计好一个完备的体系
+> [参考: DDD应用的思考](http://www.jdon.com/47313)`提出了关于领域设计的困惑`
 
 ### 聚合
 聚合根的修改行为应该属于聚合根实体对象自己，用聚合根行为守护其内部状态的一致性是DDD设计核心，如果聚合根内部的状态直接暴露给外界（通过领域服务）任意修改，那么会导致状态变化混乱，难以调试和跟踪。
@@ -147,8 +140,8 @@ categories:
 > [event-sourcing](https://docs.microsoft.com/en-us/azure/architecture/patterns/event-sourcing)| [中文版](https://docs.microsoft.com/zh-cn/azure/architecture/patterns/event-sourcing)   `微软关于azure的技术性文档`  
 
 > [event-sourcing-in-practice](https://ookami86.github.io/event-sourcing-in-practice/) 
-> [参考博客:  CQRS & Event Sourcing ](https://www.cnblogs.com/netfocus/category/361988.html)  
-> [参考博客: 领域驱动设计的实践 – CQRS & Event Sourcing](https://www.jianshu.com/p/9a3f8d514fcd) `图文并茂的讲解CQRS思想`
+> [参考:  CQRS & Event Sourcing ](https://www.cnblogs.com/netfocus/category/361988.html)  
+> [参考: 领域驱动设计的实践 – CQRS & Event Sourcing](https://www.jianshu.com/p/9a3f8d514fcd) `图文并茂的讲解CQRS思想`
 
 > [eventapis](https://github.com/kloiasoft/eventapis)`Java实现的CQRS`
 > [CQRS journey](http://cqrsjourney.github.io/) `微软团队的项目`
@@ -156,7 +149,7 @@ categories:
 *************************
 ## 组件模型
 ### SOA
-> [参考博客: SOA面向服务架构](http://www.jdon.com/soa.html)
+> [参考: SOA面向服务架构](http://www.jdon.com/soa.html)
 
 _[Spring Web 应用的最大败笔](http://www.jdon.com/45857)_
 - 传统意义上的SOA 内部封装的是数据表的DTO 也被称为 失血模型,贫血模型,  从而导致SOA服务内部腐烂堵塞，违背SOA自治和可用性等原则约束
@@ -170,7 +163,7 @@ _[Spring Web 应用的最大败笔](http://www.jdon.com/45857)_
 ### MSA
 > 微服务
 
->　[参考博客: SOA 与 MSA（微服务架构）](https://blog.csdn.net/ztguang/article/details/52894794)
+>　[参考: SOA 与 MSA（微服务架构）](https://blog.csdn.net/ztguang/article/details/52894794)
 > [码农翻身:从SOA到微服务](https://mp.weixin.qq.com/s?__biz=MzAxOTc0NzExNg==&mid=2665513674&idx=1&sn=fbc727b7c8ff6d03f5d53478b6d4e585&chksm=80d67a89b7a1f39ff0c3589a4a4076e323fab18379fc8d085c133b88e4db104f87988b29d246&scene=21#wechat_redirect)
 
 - [码农翻身:我是一个函数](https://mp.weixin.qq.com/s?__biz=MzAxOTc0NzExNg==&mid=2665513873&idx=1&sn=2383f099fb353e59649167e723575158&chksm=80d67bd2b7a1f2c4ae61704b8a2bd330764d20f0e2fafa6fdff55c99ea68272b3cff851684cc&scene=21#wechat_redirect) `详解了RPC, 也就是RMI(远程过程调用)规范的实现`
@@ -248,7 +241,45 @@ _[Spring Web 应用的最大败笔](http://www.jdon.com/45857)_
 
 ### 阿里巴巴的代码检查
 
-*********************************
+************************
 
 ## 配置文件
+
 千万业务代码里面不要和读取配置的代码耦合在一起。切记！
+
+************************
+
+1. 优秀工程师所具备的能力： 
+    - 将现实问题转换为计算机问题的数学能力
+    - 对于语言本身的工具链的熟悉程度（最简单）
+    - 计算机体系知识的掌握能力
+    - 对所有经验进行形而上的能力
+
+************************
+
+## 软件版本
+> [语义化版本 SemVer ](https://semver.org/lang/zh-CN/)
+
+************************
+
+# 编程语言
+
+## 类型之分
+> [弱类型、强类型、动态类型、静态类型语言的区别是什么？](https://www.zhihu.com/question/19918532)
+
+### 解释型和编译型
+- 在 80 90 年代，边界较为清晰，类C语言是编译型，Perl和Python是解释型。但Java是两者都有
+- 基于JVM来划分的边界是：该语言是否将源码编译为类文件并且执行，不产生类文件的语言会由解释器逐行执行。有些语言既有编译器又有解释器，有些是既有解释器又有产生字节码的即时编译器JIT
+
+### 强类型和弱类型
+- `强类型` 偏向于不容忍隐式类型转换。
+    - 例如Python中int就不能直接转为string，Java同理 但是Java有(编译期)语法糖会在需要的时候隐式添加toString
+- `弱类型` 偏向于容忍隐式类型转换。
+    - 例如C语言中 int 和 char 可以互换
+
+### 动态和静态类型
+- 动态类型语言，变量在不同的时间可能会有不同的类型 动态类型语言是跟踪变量的值的类型信息，静态类型语言是跟踪变量的类型信息
+- 静态类型 在编译期就确定下变量的类型，因为类型错误而无法做的事情是语法错误
+- 动态类型 在运行期才能确定变量的类型，编译期不能得以确定，因为类型错误而无法做的事情是运行时错误
+
+************************

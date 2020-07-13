@@ -1,10 +1,10 @@
 # 学习笔记
 
-[![目录](https://img.shields.io/badge/note-Catalog-brightgreen.svg)](./SUMMARY.md) 
+[![目录](https://img.shields.io/badge/catalog-详细目录-brightgreen.svg)](./SUMMARY.md) 
+[![JavaSE](https://img.shields.io/badge/JavaSE-Java基础-blue.svg)](./Java/) 
 [![目录](https://img.shields.io/badge/wiki-Note-brightgreen.svg)](https://gitee.com/gin9/Memo/wikis/pages) 
-[![JavaSE](https://img.shields.io/badge/note-JavaSE-blue.svg)](./Java/) 
 
-> 建议将该仓库克隆下来后并将该项目作为工作空间, 在VSCode中搜索阅读, 体验最佳
+> 建议将该仓库克隆下来后并将该项目作为工作空间, 在 [Visual Studio Code](https://code.visualstudio.com/) 中搜索阅读, 体验最佳
 
 ## 基础
 * [ 算法 ](/Skills/CS/Algorithm.md)
@@ -14,14 +14,13 @@
 * [ 正则表达式 ](/Skills/RegularExpression.md)
 * [ 软考相关 ](/Skills/SoftwareDesignEngineer.md)
 * [ 日期与时间 ](/Skills/CS/Time.md)
-*********
+************************
 * [ Git实践细节 ](/Skills/Vcs/GitAction.md)
 * [ Git进阶 ](/Skills/Vcs/GitAdvance.md)
 * [ Git基础 ](/Skills/Vcs/GitBase.md)
 * [ Git协作 ](/Skills/Vcs/GitTeam.md)
 * [ Svn ](/Skills/Vcs/Svn.md)
-
-********************
+************************
 * [ 编辑器对比 ](/Skills/Application/Editor.md)
 * [ Web浏览器对比 ](/Skills/Application/WebBrowser.md)
 
@@ -71,7 +70,7 @@
 * [ PythonOffices ](/Python/PythonOffices.md)
 * [ PythonWeb ](/Python/PythonWeb.md)
 
-*******************
+************************
 
 # 其他笔记仓库
 - [CS Notes](https://github.com/CyC2018/CS-Notes)`技术面试必备基础知识`
@@ -93,17 +92,6 @@
 ## Linux 
 - [judasn](https://github.com/judasn/hexo-blog) `善于归纳的人 相关:[Javaer眼中的Linux](https://github.com/judasn/Linux-Tutorial)`
 
-## Java
-- [Java Core Sprout](https://github.com/crossoverJie/JCSprout)
-- [Java guide](https://github.com/Snailclimb/JavaGuide)
-- [Java工程师成神之路](https://github.com/hollischuang/toBeTopJavaer)`Hollis`
-- [唯品会的规范文档](https://github.com/vipshop/vjtools)`规范这种东西, 各有各家的说法, 适合自己就好`
-- [daydayup](https://github.com/ITDragonBlog/daydayup)`Java架构师成长之路`
-- [LearningNotes](https://github.com/francistao/LearningNotes)`安卓`
-- [advanced-java](https://github.com/doocs/advanced-java)
-- [Java资源大全中文版](https://github.com/jobbole/awesome-java-cn)
-- [Java思维导图](https://gitee.com/java-mindmap/mapSource)
-
 ## Python
 - [老齐的笔记](https://github.com/qiwsir/ITArticles)`跟老齐学Python的轻松入门 作者`
 - [Python Tutorial vamei](https://github.com/Vamei/Python-Tutorial-Vamei)
@@ -120,7 +108,7 @@
 > [dragonhht](https://github.com/dragonhht/Note)  
 > [yi-yun](https://github.com/yi-yun/Memo)  
 
-# 工具
-- 统一重建md文件目录工具
-    - [三个文件放在项目根目录下](https://gitee.com/gin9/codes/a1mynf0c7kg5ov2hrswbe48)
-    - sh deal_md.sh -h 即可
+************************
+
+# 辅助工具
+- [md-formatter](https://github.com/Kuangcp/GoBase/tree/master/toolbox/md-formatter) `生成markdown文件目录`
