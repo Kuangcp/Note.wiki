@@ -41,6 +41,9 @@ categories:
     1. [组播](#组播)
     1. [广播](#广播)
 1. [代理 Proxy](#代理-proxy)
+    1. [代理协议](#代理协议)
+        1. [HTTP代理](#http代理)
+        1. [SOCKS](#socks)
     1. [PAC](#pac)
     1. [正向代理](#正向代理)
     1. [反向代理](#反向代理)
@@ -55,7 +58,7 @@ categories:
 1. [Tips](#tips)
     1. [移动通信技术规格](#移动通信技术规格)
 
-**目录 end**|_2020-06-24 02:09_|
+**目录 end**|_2020-08-20 13:49_|
 ****************************************
 # 网络
 
@@ -81,7 +84,7 @@ categories:
 | 应用层 <br/> 表示层 <br/> 会话层 | 应用层 |
 | 传输层                         | 传输层 |
 | 网络层                         | 网络层 |
-| 数据链路层 <br/> 物理层          | 链路层  |
+| 数据链路层 <br/> 物理层          | 链路层 |
 
 OSI制定的OSI七层参考模型的过于庞大、复杂。与此对照，由技术人员设计的 TCP/IP协议栈(`四层`: 网络接口 网络层 传输层 应用层) 获得了更为广泛的应用。
 谢希仁所著的 计算机网络 书中 为了教学, 融合成了 `五层模型`
@@ -89,6 +92,8 @@ OSI制定的OSI七层参考模型的过于庞大、复杂。与此对照，由�
 事实上, 现在的应用不是严格按照OSI分层的, 应用层可以使用 传输层(TCP UDP), 也可以直接使用网络层(IP),甚至直接使用网络接口层
 
 > [参考: 以太网帧结构](https://blog.csdn.net/wdkirchhoff/article/details/43915825)
+
+app layer叫message，trans layer叫segment，net layer叫datagram，link layer叫frame
 
 ************************
 
@@ -211,8 +216,9 @@ IPv4 地址由 32 位标识符组成，目前由 ICANN 进行分配 且在 2011 
 但在 TCP/IP 体系中, 则根据使用的所使用的协议是 TCP 或 UDP, 分别称之为 TCP报文段 segment, UDP用户数据报
 
 ### TCP
+> 传输控制协议（英语：Transmission Control Protocol，缩写为 TCP, 是一种面向连接的、可靠的、基于**字节流**的传输层通信协议，由IETF的RFC 793定义。
 
-> TCP 帧的头部信息 20字节 也就是160位
+> TCP 段的头部信息 20字节 也就是160位
 ```
     16位源端口号,16位目的端口号
     32位序列号
@@ -225,7 +231,7 @@ IPv4 地址由 32 位标识符组成，目前由 ICANN 进行分配 且在 2011 
 
 ### UDP
 
-> UDP 帧的头部信息 8 字节
+> UDP 段的头部信息 8 字节
 ```
     16位源端口号,16位目的端口号
     16位用户数据库包长度, 16位检查和
@@ -234,7 +240,8 @@ IPv4 地址由 32 位标识符组成，目前由 ICANN 进行分配 且在 2011 
 
 ### TCP UDP 对比
 > [参考: TCP和UDP的最完整的区别](https://blog.csdn.net/li_ning_/article/details/52117463)  
-> [参考: TCP和UDP的区别和优缺点](https://blog.csdn.net/xiaobangkuaipao/article/details/76793702)
+> [参考: TCP和UDP的区别和优缺点](https://blog.csdn.net/xiaobangkuaipao/article/details/76793702)  
+> [参考: TCP、UDP数据包大小的限制](https://blog.csdn.net/caoshangpa/article/details/51530685)  
 
 - 可使用 wireshark 抓包对比的方式进行学习: 基于udp(默认)的dns方式，对比 基于tcp的dns方式 更直观看出 tcp 三次握手 四次挥手 -- 《Wireshark 网络分析就这么简单》
 
@@ -243,6 +250,9 @@ IPv4 地址由 32 位标识符组成，目前由 ICANN 进行分配 且在 2011 
   1. TCP要求系统资源较多，UDP较少； 
   1. UDP程序结构较简单 
   1. 流模式（TCP）与数据报模式(UDP); 
+    - 开发者在使用TCP服务的时候，不必去关心数据包的大小，只需将SOCKET看作一条数据流的入口，直接传入数据，TCP协议本身会进行拥塞/流量控制
+        - 但是也因此要处理粘包拆包的问题（此处属于概念混淆，正确描述应该是**应用层**上数据正确的序列化反序列化，包的概念在网络层）
+    - [ ] UDP 包大小
   1. TCP保证数据正确性，UDP可能丢包 
   1. TCP保证数据顺序，UDP不保证 
 　　
@@ -365,6 +375,14 @@ Socke接口属于软件抽象层，而sokcket编程却是标准的应用层开�
 # 代理 Proxy
 > [wikipedia](https://en.wikipedia.org/wiki/Proxy) 
 
+## 代理协议
+### HTTP代理
+
+例如 mitmproxy 
+
+### SOCKS
+由于SOCKS作用在会话层上，因此它是一个提供会话层到会话层间安全服务的方案，不受高层应用程序变更的影响。  
+Socks代理只是简单地传递数据包，而不必关心是何种应用协议(比如FTP、HTTP和NNTP请求)，所以Socks代理服务器比应用层代理服务器要快。
 
 ## PAC
 > proxy auto config 
@@ -417,7 +435,7 @@ function FindProxyForURL(url, host) {
 > [Offcial Site](https://www.charlesproxy.com/) | [_](http://charles.iiilab.com/)
 
 ### mitmproxy
-> [Official Site](https://mitmproxy.org/) | [Docker Hub](https://hub.docker.com/r/mitmproxy/mitmproxy/)
+> [Official Site](https://mitmproxy.org/) | [Docker Hub](https://hub.docker.com/r/mitmproxy/mitmproxy/) | [Github](https://github.com/mitmproxy/mitmproxy)
 
 - docker 启动 `docker run --name mitmproxy -d -p 8888:8080 -p 8081:8081 mitmproxy/mitmproxy mitmweb --web-host 0.0.0.0`
     - 5.0 版本之前 使用 `--web-iface 0.0.0.0`

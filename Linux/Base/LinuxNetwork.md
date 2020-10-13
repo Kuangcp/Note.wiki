@@ -19,6 +19,7 @@ categories:
     1. [基础命令工具](#基础命令工具)
         1. [ping](#ping)
         1. [traceroute](#traceroute)
+        1. [tc](#tc)
         1. [netstat](#netstat)
         1. [iproute2](#iproute2)
         1. [tcpdump](#tcpdump)
@@ -52,7 +53,7 @@ categories:
     1. [Tips](#tips)
         1. [查看进程占用的端口](#查看进程占用的端口)
 
-**目录 end**|_2020-05-22 18:43_|
+**目录 end**|_2020-09-18 19:39_|
 ****************************************
 # Linux网络管理
 ## DNS
@@ -146,6 +147,15 @@ categories:
 
 1. `traceroute -I stackoverflow.com` icmp 查看路由表
 
+### tc
+> Traffic Control
+
+tc -s -d qdisc ls dev eno1
+
+限速 `tc qdisc add dev eno1 root tbf rate 400kbit latency 1ms burst 1000`
+解除 `tc qdisc del dev eno1 root tbf rate 400kbit latency 1ms burst 1000`
+tbf 指令牌桶算法
+
 ### netstat 
 > 相关 [iproute2](#iproute2)
 
@@ -175,15 +185,15 @@ categories:
 ### iproute2
 > 代替 netstat 的强大工具
 
-|   用途        | net-tool |     iproute2     |
-| :-----       | :------  | :-------------- |
+|   用途       | net-tool |     iproute2     |
+| :-----      | :------  | :--------------  |
 | 地址和链路配置 | ifconfig | ip addr, ip link |
-|   路由表      |  route   |     ip route     |
+|   路由表     |  route   |     ip route     |
 |  ARP表       |   arp    |     ip neigh     |
-|  VLAN        | vconfig  |     ip link      |
-|   隧道       | iptunnel  |    ip tunnel     |
-|   组播       | ipmaddr   |     ip maddr     |
-|   统计       | netstat   |        ss        |
+|  VLAN       | vconfig  |     ip link      |
+|   隧道       | iptunnel  |    ip tunnel    |
+|   组播       | ipmaddr   |     ip maddr    |
+|   统计       | netstat   |        ss       |
 
 `net-tools 和 iproute 对应关系`
 
@@ -322,10 +332,13 @@ _iproute-ss_
 
 1. 不输出，重定向到*黑洞设备*  ` curl -s -o /dev/null URL`
 1. 使用基础认证 发送JSON数据 `curl -i -H "Content-Type:application/json" -u admin:secret -X POST --data '{"title":"1","content":"1"}' http://tomcat.kcp/email/content`
->  如果没有认证则会收到 401 返回码
+    - 如果没有认证则会收到 401 返回码
 
 - 使用Cookie `curl -v --cookie "USER_TOKEN=Yes" http://127.0.0.1:5000/`
 - 使用代理  `-x, --proxy [protocol://]host[:port]`
+- 设置 Header `-H "xxx:xxx"` 例如 `-H "Content-Type:application/json" -H "token:xxx"`
+- 设置POST请求 body `-d '{"title":"1","content":"1"}'`
+    - 本地文件 `-d '@data.json'`
 
 > [参考: curl返回常见错误码](http://www.cnblogs.com/wainiwann/p/3492939.html)
 - [56错误码](https://stackoverflow.com/questions/10285700/curl-error-recv-failure-connection-reset-by-peer-php-curl)

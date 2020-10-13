@@ -14,6 +14,7 @@ categories:
         1. [windows](#windows)
         1. [GUI](#gui)
     1. [配置记住密码](#配置记住密码)
+    1. [配置GPG签名](#配置gpg签名)
     1. [简单使用](#简单使用)
         1. [配置GPG](#配置gpg)
         1. [码云](#码云)
@@ -30,7 +31,7 @@ categories:
         1. [CRLF与LF](#crlf与lf)
         1. [仓库统计](#仓库统计)
 
-**目录 end**|_2020-04-28 11:04_|
+**目录 end**|_2020-08-03 17:06_|
 ****************************************
 # GitInAction
 > [try git](https://try.github.io/)
@@ -86,7 +87,14 @@ categories:
     - `ssh-keygen` 不设置密码
     - `cat ~/.ssh/id_rsa.pub | xclip -sel clip`  添加即可
 
-**************
+## 配置GPG签名
+> [Github Doc](https://docs.github.com/en/github/authenticating-to-github/managing-commit-signature-verification)
+
+- [Git error - gpg failed to sign data](https://stackoverflow.com/questions/41052538/git-error-gpg-failed-to-sign-data)
+    - `git config --global user.signingkey 指纹`
+
+************************
+
 ## 简单使用
 
 *Github下拉到eclipse*
@@ -223,7 +231,7 @@ categories:
     Include conf/extra...
 ```
 - 因为是自己建立的SSL证书 所以要去掉SSL验证 `git -c http.sslVerify=false clone URL `
-- 或者直接改配置文件，省的每次输这么多 `git config http.sslVerify false`
+- 或者写入配置文件 `git config http.sslVerify false`
 
 #### 使用SSH登录GitServer
 
@@ -252,6 +260,7 @@ categories:
     - `git ls-files | xargs cat | wc -l` 计算行数总和
 
 - [API: github开发接口](https://developer.github.com/v3/)
+- [Github: Search 技巧](https://docs.github.com/en/github/searching-for-information-on-github/searching-on-github)
 
 ### 清理仓库大文件
 - [official:7.6 Git 工具 - 重写历史](https://git-scm.com/book/zh/v2/Git-%E5%B7%A5%E5%85%B7-%E9%87%8D%E5%86%99%E5%8E%86%E5%8F%B2)

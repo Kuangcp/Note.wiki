@@ -50,8 +50,9 @@ categories:
     1. [让命令在后台运行](#让命令在后台运行)
     1. [修改主机名](#修改主机名)
     1. [文件类型默认打开方式 MIME](#文件类型默认打开方式-mime)
+    1. [熵池](#熵池)
 
-**目录 end**|_2020-05-30 10:49_|
+**目录 end**|_2020-10-13 12:19_|
 ****************************************
 # Linux系统
 
@@ -444,15 +445,17 @@ _系统运行级别_
 
 - `nautilus` Gnome默认 挺好用，但是不能自动挂载分区
 - `deepin-filemanager` deepin默认，较为方便，但是打开手机会卡根本打不开
-- `pcmanfm` 左边侧栏目录树 会同步nautilus的配置`5m`
+- `pcmanfm` 左边侧栏目录树 会同步nautilus的配置
 - `rox-filer` 特别小，单击打开，迅速定位文件，适合找东西用
-- `thunar` 解决了nautilus的缺点，内存也很省 `21M`
+- `thunar` 解决了nautilus的缺点，内存也很省 
 - `dolphin` 多标签页，目录树方式查看
-- `nemo` mint默认的，功能齐全，会同步nautilus的配置，同样有目录树而且是两边都有 `21M`
-- `tuxcmd` Tux Commander 双列，小，直接的目录树，学习成本高点 `2M`
+- `nemo` mint默认的，功能齐全，会同步nautilus的配置，同样有目录树而且是两边都有 
+
+- `tuxcmd` Tux Commander 双列，小，直接的目录树，学习成本高点 
+- `ranger` 命令行内文件浏览和操作
 
 ## 包管理
-> [A universal app store for Linux](https://snapcraft.io/)
+- [A universal app store for Linux](https://snapcraft.io/) `snap` 跨Linux发行版 但是褒贬不一
 
 ************************
 
@@ -499,4 +502,18 @@ _系统运行级别_
 ************************
 ## 文件类型默认打开方式 MIME
 > xdg-open 命令
+
+************************
+## 熵池
+> [参考: Linux下熵池大小导致的一些问题](https://blog.csdn.net/chinoukin/article/details/102566755)  
+
+机器的环境中充满了各种各样的噪声，如硬件设备发生中断的时间，用户点击鼠标的时间间隔等是完全随机的，事先无法预测，以此作为熵池来源。
+
+查看当前熵池大小  cat /proc/sys/kernel/random/entropy_avail
+熵池最大值 cat /proc/sys/kernel/random/poolsize
+
+当熵池不够时，会导致 gpg tomcat 等应用出现阻塞
+
+可使用 [rng-tools](https://wiki.archlinux.org/index.php/Rng-tools) [Github](https://github.com/nhorman/rng-tools)进行补充熵池
+- [ ] 但是 rng 项目的实现原理呢 
 

@@ -44,7 +44,7 @@ categories:
     1. [构建锁](#构建锁)
     1. [任务队列](#任务队列)
 
-**目录 end**|_2020-05-30 10:49_|
+**目录 end**|_2020-08-03 01:00_|
 ****************************************
 # Redis
 > [Official Site](https://redis.io/) | [Redis中文社区](http://www.redis.cn/) | [Redis教程](http://www.runoob.com/redis/redis-tutorial.html) 
@@ -259,7 +259,8 @@ HyperLogLog 的优点是，在输入元素的数量或者体积非常非常大�
 
 - **SCAN** 命令用于迭代当前数据库中的数据库键 相较于 keys 降低阻塞进程的概率。
     - cursor 游标 
-        - 注意这个游标不是 常见的 fori 循环里的i 是规律递增，第一次 sscan 会返回 cursor(第一个参数) 需要下一次拿这个 cursor 作为参数继续获取，直到返回 0 表示迭代完成 如果数据发生变化游标也会变化，且 count 是不保证准确数量的
+        - 注意这个游标不是 常见的 fori 循环里的i 是规律递增，第一次 sscan 会返回 cursor(第一个参数) 需要下一次拿这个 cursor 作为参数继续获取
+        - 直到 `返回 0` 表示迭代完成 如果数据发生变化游标也会变化，且 count 是不保证准确数量的
     - count 数量
         - redis 不保证返回的数据数量严格等于 count 只保证大于等于 **注意count不能小于1 否则报 syntax error**
     - match pattern 匹配key的模式
@@ -323,6 +324,11 @@ HyperLogLog 的优点是，在输入元素的数量或者体积非常非常大�
 > [官方收录 客户端](https://redis.io/clients) | [alternativeto 列表](https://alternativeto.net/software/redily/)
 
 > [Redis Desktop Manager](https://github.com/uglide/RedisDesktopManager/)  
+> [Another Redis DeskTop Manager](https://gitee.com/qishibo/AnotherRedisDesktopManager)
+> [RedisInsight](https://docs.redislabs.com/)
+
+************************
+
 > [FastoRedis](https://fastoredis.com/)  
 > [Redis Plus](https://gitee.com/MaxBill/RedisPlus)  
 > Redily  

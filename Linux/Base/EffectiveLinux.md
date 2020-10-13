@@ -15,6 +15,8 @@ categories:
         1. [协作工具](#协作工具)
         1. [目录跳转](#目录跳转)
     1. [网络工具](#网络工具)
+        1. [nmap](#nmap)
+        1. [whatportis](#whatportis)
     1. [进程管理](#进程管理)
     1. [零散工具集合](#零散工具集合)
     1. [检测工具](#检测工具)
@@ -22,18 +24,25 @@ categories:
             1. [smartmontools](#smartmontools)
     1. [文本处理](#文本处理)
     1. [文件操作](#文件操作)
-        1. [PDF](#pdf)
-    1. [分享](#分享)
+    1. [安全工具](#安全工具)
+        1. [gpg](#gpg)
+1. [图形化工具](#图形化工具)
+    1. [剪贴板管理](#剪贴板管理)
+    1. [系统资源监控](#系统资源监控)
+1. [多媒体](#多媒体)
+    1. [ffmpeg](#ffmpeg)
+    1. [图片处理](#图片处理)
+        1. [ImageMagick](#imagemagick)
+            1. [convert](#convert)
         1. [asciinema](#asciinema)
-    1. [图形化工具](#图形化工具)
-        1. [图片管理](#图片管理)
-        1. [剪贴板管理](#剪贴板管理)
+        1. [图片浏览器](#图片浏览器)
         1. [截图](#截图)
-        1. [系统资源监控](#系统资源监控)
-    1. [影音](#影音)
+    1. [视频](#视频)
+    1. [音频](#音频)
+    1. [PDF](#pdf)
 1. [Tips](#tips)
 
-**目录 end**|_2020-07-05 16:28_|
+**目录 end**|_2020-10-13 12:19_|
 ****************************************
 # 高效的Linux
 > [Linux Desktop Setup](https://hookrace.net/blog/linux-desktop-setup/)`一整套工具`
@@ -105,6 +114,22 @@ categories:
 
 iftop
 
+- nethogs `流量监控`
+- slurm 网卡带宽监控
+- dig 
+
+### nmap
+> 端口扫描 [参考博客](http://aaaxiang000.blog.163.com/blog/static/2063491220113284325531/)
+
+- 扫描`nmap <param> IP`
+    - -sP
+    - -sT
+    - -sR
+    - -n `最简单直接的参数`
+
+### whatportis
+> whatportis 是一款可以通过服务查询默认端口，或者是通过端口查询默认服务的工具
+
 ## 进程管理
 Supervisor 进程监控管理
 
@@ -131,7 +156,6 @@ Supervisor 进程监控管理
 - xsel 
     - `cat a.md | xsel -b` _将文件所有内容复制到剪贴板_ 但是处理大文件时会失效 xclip 更有效
 
-- htop _终端里的任务管理器_
 - strace -p PID _查看系统调用_
 - cmatrix _装13,字符雨_
 - logkeys 记录键盘输入 [Github](https://github.com/kernc/logkeys)
@@ -140,7 +164,7 @@ Supervisor 进程监控管理
 - [WTF](https://wtfutil.com/posts/overview/) | [Github Repo](https://github.com/senorprogrammer/wtf)
     - 丰富的功能, 一个方便的终端控制面板
 
-- ag `快速当前目录下, 全文内容搜索, 快到可怕` ubuntu:silversearcher-ag  alpine:the_silver_searcher
+- ag `在当前目录下, 快速全文内容搜索` ubuntu:silversearcher-ag  alpine:the_silver_searcher
     - [The Silver Searcher](https://github.com/ggreer/the_silver_searcher)
 
 - when-changed 监控文件变化 执行命令 pip install when-changed
@@ -148,7 +172,7 @@ Supervisor 进程监控管理
 - dircolors [Linux dircolors命令](http://www.runoob.com/linux/linux-comm-dircolors.html)`用于设置 ls 命令输出时的色彩`
 
 - gtypist 用于练习打字
-- watch 全屏周期执行命令并输出
+- watch 周期执行命令并输出
 
 `xclip`
 > 便捷的文本复制
@@ -171,7 +195,7 @@ Supervisor 进程监控管理
 > 终端内字典
 
 `upx`
-> [upx](https://github.com/upx/upx)压缩构建出来的可执行文件
+> [upx](https://github.com/upx/upx)压缩构建的可执行文件
 
 ***********
 
@@ -181,13 +205,11 @@ Supervisor 进程监控管理
 
 - 检测健康状况 `smartctl -Hc /dev/sda9`
 
-
 ************************
 
 ## 文本处理
-`wc`
-> 单词 行数 统计
-
+> `wc` 单词 行数 统计
+> `ccze` 日志高亮
 
 ************************
 
@@ -200,7 +222,110 @@ Supervisor 进程监控管理
 
 - [参考博客](http://blog.csdn.net/ygm_linux/article/details/32321729)
 
-### PDF
+## 安全工具
+### gpg
+> [参考博客](http://www.ruanyifeng.com/blog/2013/07/gpg.html)
+
+常用参数
+```
+gpg --list-key
+    --gen-key
+```
+- 生成的过程, 输入相关的提示信息, 最后输完密码后需要输入随机字符, 就也是按照提示, 但是1.4是正常的, 其他的直接假死,不是很理解这种操作
+
+************************
+
+# 图形化工具
+
+## 剪贴板管理
+> [参考: 面向 Linux 的 10 款最佳剪贴板管理器](https://linux.cn/article-7329-1.html)
+
+- CopyQ，Manjaro 的 clipman 
+
+> [参考: 这9个Linux命令非常危险 请大家慎用](https://www.jb51.net/LINUXjishu/498660.html)
+
+> [参考: 关于 Linux 你可能不是非常了解的七件事](https://linux.cn/article-8934-1.html)
+
+## 系统资源监控
+> gnome-system-monitor
+
+************************
+
+# 多媒体
+
+## ffmpeg
+> [Official Site](http://ffmpeg.org/ffmpeg.html)  
+
+- 查看属性 `ffprobe -pretty target.mp4`
+
+> m3u8 URL 转换为mp4
+- `ffmpeg -i http://xxx.m3u8 -c copy -bsf:a aac_adtstoasc output.mp4`
+
+- 获取视频中的音频 `ffmpeg -i input.mp4 -vn -y -acodec copy output.m4a`
+- 去掉视频中的音频 `ffmpeg -i input.mp4 -an output.mp4`
+
+- 合并视频 `ffmpeg -f concat -safe 0 -i file.cfg  -c copy result.mp4`
+    - file.cfg 内容为多行文件 : `file '/path/to/file'`
+- 截取视频 `ffmpeg -ss 00:00:00 -t 00:00:30 -i input.mp4 -vcodec copy -acodec copy output.mp4`
+    - `-ss` 开始时间 `-t` 截取时长  `-q 0` 无损 `-c copy`表示不必重新编码
+
+## 图片处理
+- byzanz 录制屏幕为gif
+
+### ImageMagick
+1. display 
+
+#### convert
+> convert between image formats as well as resize an image, blur, crop, despeckle, dither, draw on, flip, join, re-sample, and much more
+
+- 将图片转换成指定大小 这是保持比例的 `convert -resize 600X600 src.jpg dst.jpg` 中间是字母X
+    - 如果不保持比例，就在宽高后加上感叹号 
+    - 可以只指定高度，那么宽度会等比例缩放 `convert -resize 400 src.jpg dst.jpg`
+    - 还可以按百分比缩放
+
+_批量修改_
+> 如果没有 -path 语句，新生成的 png 文件将会覆盖原始文件 [参考博客](http://www.cnblogs.com/jkmiao/p/6756929.html)
+
+- `mogrify -path newdir -resize 40X40 *.png` 把png图片全部转成40X40大小并放在新文件夹下
+- `mogrify -path newdir -format png  *.gif` 将所有gif转成png放在新目录下
+
+> 将原有大小图片转换成其他指定大小的图片(保持比例)  
+1. 原图片 a * b -> x * y 
+1. x/y 得到比例 在 原图中裁剪出同样比例的图片 (Viewnior就很好用)
+1. 将裁剪出来的图片转换指定大小 `convert -resize xXy src.jpg dst.jpg`
+
+-  转PDF `convert origin1.jpg origin2.jpg target.pdf`
+
+### asciinema
+- [asciinema](https://asciinema.org) `终端屏幕录制和分享网`
+
+- 执行 `asciinema`或`asciinema rec` 即可开始录制
+- 要注册就运行 `asciinema auth` 进入输出的网址，填邮箱和名字即可（每次登录都要这样。或者使用邮件来确认，麻烦ing）
+
+### 图片浏览器
+1. gthumb
+1. Viewnior
+    - 安装 webp-pixbuf-loader 可支持浏览 webp 
+1. Eye of GNOME Image Viewer 功能比上面多了一点
+1. ImageMagick
+
+### 截图
+- Flameshot 截图工具  类似于 snipaste
+    - Ctrl 鼠标滚动 调整线条粗细
+- deepin-screenshot
+
+## 视频
+> [参考: Top 10 Best Linux Video Players](https://www.ubuntupit.com/top-10-best-linux-video-players-enjoy-ultimate-movie-music/)  
+
+- [百度网盘命令客户端](https://github.com/iikira/BaiduPCS-Go) `Go语言实现`
+- [you-get](https://github.com/soimort/you-get)
+
+## 音频
+- [netease-cloud-music-gtk](https://github.com/gmg137/netease-cloud-music-gtk)
+
+************************
+
+## PDF
 `ghostscript`
 > [ghostscript.com](https://ghostscript.com/)
 > [参考: Ubuntu上压缩PDF文件的方法](https://blog.csdn.net/lx_ros/article/details/79887562)  
@@ -221,45 +346,6 @@ Supervisor 进程监控管理
 ************************
 
 > [smallpdf.com](https://smallpdf.com) 在线处理
-
-************************
-
-## 分享
-### asciinema
-- [asciinema](https://asciinema.org) `终端屏幕录制和分享网`
-
-- 执行 `asciinema`或`asciinema rec` 即可开始录制
-- 要注册就运行 `asciinema auth` 进入输出的网址，填邮箱和名字即可（每次登录都要这样。或者使用邮件来确认，麻烦ing）
-
-************************
-
-## 图形化工具
-### 图片管理
-1. gthumb
-1. Viewnior
-    - 安装 webp-pixbuf-loader 可支持浏览 webp 
-1. webp
-1. ImageMagick
-
-### 剪贴板管理
-> [参考: 面向 Linux 的 10 款最佳剪贴板管理器](https://linux.cn/article-7329-1.html)
-
-- CopyQ，Manjaro 的 clipman 
-
-> [参考: 这9个Linux命令非常危险 请大家慎用](https://www.jb51.net/LINUXjishu/498660.html)
-
-> [参考: 关于 Linux 你可能不是非常了解的七件事](https://linux.cn/article-8934-1.html)
-
-### 截图
-- Flameshot 截图工具  类似于 snipaste
-    - Ctrl 鼠标滚动 调整线条粗细
-- deepin-screenshot
-
-### 系统资源监控
-> gnome-system-monitor
-
-## 影音
-- [netease-cloud-music-gtk](https://github.com/gmg137/netease-cloud-music-gtk)
 
 ************************
 
