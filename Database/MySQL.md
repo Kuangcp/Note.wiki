@@ -51,7 +51,7 @@ categories:
     1. [创建多语句的触发器](#创建多语句的触发器)
     1. [NEW 和 OLD关键字](#new-和-old关键字)
 1. [存储过程](#存储过程)
-    1. [基本结构示例：](#基本结构示例)
+    1. [基本结构示例](#基本结构示例)
 1. [函数](#函数)
     1. [简单示例](#简单示例)
 1. [常用命令集合](#常用命令集合)
@@ -61,12 +61,10 @@ categories:
     1. [主键约束的修改](#主键约束的修改)
     1. [修改表名](#修改表名)
     1. [定界符](#定界符)
-    1. [查看所有连接状态](#查看所有连接状态)
-    1. [查看表的状态](#查看表的状态)
     1. [统计数据库各表大小](#统计数据库各表大小)
     1. [关于时间](#关于时间)
         1. [常用函数](#常用函数)
-        1. [获取当前时间与i个月之间的天数](#获取当前时间与i个月之间的天数)
+        1. [获取当前时间与n个月之间的天数](#获取当前时间与n个月之间的天数)
         1. [datetime和timestamp区别](#datetime和timestamp区别)
     1. [插入外码](#插入外码)
 1. [变量](#变量)
@@ -77,9 +75,8 @@ categories:
     1. [创建](#创建)
     1. [修改](#修改)
         1. [授权](#授权)
-1. [查询](#查询)
 
-**目录 end**|_2020-05-28 16:05_|
+**目录 end**|_2020-11-18 00:14_|
 ****************************************
 # Mysql
 > [Official Download](https://dev.mysql.com/downloads/mysql/) | [Official Doc](https://dev.mysql.com/doc/)
@@ -129,7 +126,7 @@ _重启_
 > Windows平台上 MySQL-Font HeidiSQL | [10个Mysql图形客户端](http://www.linuxidc.com/Linux/2015-01/111421.htm)
 
 ## 命令行辅助工具
-> [mycli](https://github.com/dbcli/mycli)`具有自动提示`
+> [mycli](https://github.com/dbcli/mycli) `自动补全功能`
 
 ********************************
 # 基本数据类型
@@ -191,28 +188,35 @@ _重命名表格_ `RENAME TABLE old TO new `
 - 删除字段 `alter table name drop column field1, drop column field2;`
 - 重命名字段 `alter table name change old_name new_name bigint;`
 
+************************
+
 ## 索引
 > [Official Doc](https://dev.mysql.com/doc/refman/5.7/en/optimization-indexes.html)  
 
-索引是采用特定的数据结构设计(BTree 或者 Hash), 为了对若干列进行快速访问  
+索引是采用特定的数据结构设计(B+Tree 或者 Hash), 为了对若干列进行快速访问  
 
 > 优点
-1. 大大加快查询速度
+1. 加快查询速度
 1. 如果使用唯一索引，保证数据库表中每条数据的唯一性；
 1. 加快表与表之间的连接操作
 1. 使用排序和分组检索数据时，可以显著的加快排序和分组的时间
 
 > 缺点
 1. 需要额外占用存储空间
-1. 当对被索引的数据进行`增删改`, 需要重建索引, 有一定性能影响
+1. 当对被索引的数据进行DML(增删改), 需要重建索引, 有一定性能影响
 
 > 注意: [Avoiding Full Table Scans](https://dev.mysql.com/doc/refman/5.7/en/table-scan-avoidance.html)
 
 - 业务上具有唯一特性的字段，即使是多个字段的组合，也必须建成唯一索引
 - 对长度大于50的 varchar 字段建立索引时，按需求恰当的使用前缀索引，或使用其他方法(例如增加int类型列col_crc32，然后对col_crc32建立索引)
-- 合理创建联合索引(避免冗余)，区分度最高的在最左边，单个索引的字段数不超过5个
+- 合理创建联合索引(避免冗余)，区分度最高的在`最左边`，单个索引的字段数`不超过5个`
 - 单张表的索引数量控制在5个以内，若单张表多个字段在查询需求上都要单独用到索引，需要经过DBA评估。查询性能问题无法解决的，应从产品设计上进行重构
-- 使用 explain 判断SQL语句是否合理使用索引，尽量避免 extra 列出现：using file sort，using temporary
+- 使用 explain 判断SQL语句是否合理使用索引，`尽量避免` extra 列出现：using file sort，using temporary
+
+- 通常情况下一个SQL语句只能在表上命中一个索引，但还有 索引合并 的情况 [参考: MySQL索引合并的使用与原理](https://blog.csdn.net/gentlezuo/article/details/107677543)  
+    - intersect， union， sort-union
+
+> [参考: 【原创】为什么Mongodb索引用B树，而Mysql用B+树?](https://www.cnblogs.com/rjzheng/p/12316685.html)  `MongoDB PostgreSQL 都是使用B-Tree`
 
 ### 基本使用
 1. **创建**
@@ -320,7 +324,7 @@ _重命名表格_ `RENAME TABLE old TO new `
 ************************
 
 # 存储过程
-## 基本结构示例：
+## 基本结构示例
 ```sql
        -- loop 要有iterate 和leave才是完整的
     CREATE PROCEDURE doiterate(p1 INT)
@@ -368,6 +372,9 @@ _重命名表格_ `RENAME TABLE old TO new `
 ### 查看连接状况
 > [查看mysql数据库连接数、并发数相关信息。](https://blog.csdn.net/caodongfang126/article/details/52764213)`show status like 'Threads%';`
 
+- 查看连接 show processlist  如果是普通用户，只能查看自己当前的连接状态
+- 查看表的状态 show table status like 'assitant' 可以看到当前自动增长的id当前值 
+
 ## 自增长
 - 创建表时设置自增长，并设置起始值
     - create table cc( id int auto_increment,name varchar(20),primary key(id) ) auto_increment=1000;
@@ -386,12 +393,6 @@ rename table table1 to table2; 	切记不可随便修改表名，改了就要修
 
 ## 定界符
 delimiter 任意字符除了转义字符：\
-
-## 查看所有连接状态
-show processlist  如果是普通用户，只能查看自己当前的连接状态
-
-## 查看表的状态
-show table status like 'assitant' 可以看到当前自动增长的id当前值 
 
 ## 统计数据库各表大小
 ```sql
@@ -416,21 +417,20 @@ show table status like 'assitant' 可以看到当前自动增长的id当前值
    - select datediff(curdate(), date_sub(curdate(), interval i month)); 
 - 一般函数是不能作为 default默认值的，使用只能在插入修改数据时使用
 
-### 获取当前时间与i个月之间的天数
-- 问题：假设当前是5月19 且（提前月份）i=1 就是计算从4月19到今天的天数
-    - 解答：
+### 获取当前时间与n个月之间的天数
+- 问题：假设当前是5月19 且（提前月份）n=1 就是计算从4月19到今天的天数
+    ```sql
+        -- 时间格式的简单操作：
+        select DATE_FORMAT(produceDate, '%Y') as yeahr from historybarcodesort
+            where DATE_FORMAT(produceDate, '%Y')='2013'
+        select date_format('1997-10-04 22:23:00','%y %M %b %D %W %a %Y-%m-%d %H:%i:%s %r %T');
+            显示结果：97 October Oct 4th Saturday Sat 1997-10-04 22:23:00 10:23:00 PM 22:23:00
+        -- 查询指定时间：
+        get_date = "2006-12-07"
+        SELECT count(*) FROM t_get_video_temp Where DATE_FORMAT(get_date, '%Y-%d')='2006-07';
+        SELECT count(*) FROM t_get_video_temp Where get_date like '2006%-07%';
+    ```
 
-```sql
-      -- 时间格式的简单操作：
-      select DATE_FORMAT(produceDate, '%Y') as yeahr from historybarcodesort
-         where DATE_FORMAT(produceDate, '%Y')='2013'
-      select date_format('1997-10-04 22:23:00','%y %M %b %D %W %a %Y-%m-%d %H:%i:%s %r %T');
-          显示结果：97 October Oct 4th Saturday Sat 1997-10-04 22:23:00 10:23:00 PM 22:23:00
-      -- 查询指定时间：
-      get_date = "2006-12-07"
-      SELECT count(*) FROM t_get_video_temp Where DATE_FORMAT(get_date, '%Y-%d')='2006-07';
-      SELECT count(*) FROM t_get_video_temp Where get_date like '2006%-07%';
-```
 ### datetime和timestamp区别
 ```sql
     -- 问题：为什么 5.5的环境下运行两句命令得到不同的结果（5.6不会报错）
@@ -548,14 +548,3 @@ alter table `Bookinfo` add constraint `F_N` foreign key `F_N`(`classno`) referen
 2. 回收权限 revoke, 用法和 grant 一样
 
 - 刷新权限缓存 `flush privileges;`
-
-************************
-
-# 查询
-> 数据库中最主要的还是查询， 多角度复杂的查询
-
-_全自段模糊查询_
-1. `select * from target where concat(ifnull(host, ''), ifnull(username, '')) like '%localhost%' > 0 limit 0,1;`
-    - 将全字段(空的替换为空串)连接成一个字符再模糊查询, 
-2. `select * from target where host like '%localhost%' or username like '%localhost%' limit 0,1;`
-    - 这种查询虽然也能实现, 但是性能差一些

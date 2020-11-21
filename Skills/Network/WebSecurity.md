@@ -18,16 +18,21 @@ categories:
     1. [Verfication](#verfication)
     1. [SSL TLS](#ssl-tls)
         1. [数字证书](#数字证书)
+    1. [盗链与防盗链](#盗链与防盗链)
+    1. [工具或平台](#工具或平台)
 1. [攻击手段](#攻击手段)
     1. [ARP断网攻击](#arp断网攻击)
     1. [SYNFlood攻击](#synflood攻击)
     1. [CSRF](#csrf)
+        1. [解决方案](#解决方案)
     1. [XSS](#xss)
 
-**目录 end**|_2020-07-05 14:58_|
+**目录 end**|_2020-11-17 14:17_|
 ****************************************
 
 # 网络安全
+> [PHP安全新闻早8点](https://github.com/Micropoor/Micro8)
+
 ## 中间人攻击
 > [Man in the middle](/Skills/Network/MITM.md)
 
@@ -42,6 +47,9 @@ categories:
 
 ## Authenticate
 > [WWW-Authenticate](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/WWW-Authenticate)
+
+> [参考: 设计安全的账号系统的正确姿势](https://blog.coderzh.com/2016/01/03/security-design/)  
+> [参考: 即使被拖库，也可以保证密码不泄露](https://blog.coderzh.com/2016/01/10/a-password-security-design-example/)  
 
 ### OAuth 2.0
 - [OAuth 2.0授权框架](https://github.com/jeansfish/RFC6749.zh-cn/blob/master/index.md)
@@ -97,6 +105,22 @@ categories:
 - [Githhub:mkcert](https://github.com/FiloSottile/mkcert)`签发证书工具`
 
 ************************
+## 盗链与防盗链
+> [referer 教程](https://www.ruanyifeng.com/blog/2019/06/http-referer.html)
+
+> [防盗链](https://www.jianshu.com/p/c02064db8b5b)
+
+1. 利用 referer 来控制
+    1. 实现简单，绕过也简单
+1. 设想 中间使用一个认证中间件(请求静态文件需要携带token，token需要js方式计算获取，且有有效期)，提高盗链难度
+
+************************
+
+
+## 工具或平台
+> [Official Site](https://www.zaproxy.org/)  
+
+************************
 # 攻击手段
 ## ARP断网攻击
 > [ARP 断网攻击的原理是什么？如何完全防护？](https://www.zhihu.com/question/20338649)
@@ -132,7 +156,7 @@ categories:
 
 指在一个浏览器中打开了两个标签页，其中一个页面通过窃取另一个页面的 cookie 来发送伪造的请求  
 
-例如: A站点某网页a.html 有一个 image 标签 其url 是B站点的URL，利用 cookie 会随着当前页面的请求自动发送到服务端的特性，A站点的cookie会发送至B站点
+例如: A站点某网页 a.html 有一个 image 标签 其 url 是B站点的URL，利用 cookie 会随着当前页面的请求自动发送到服务端的特性，A站点的cookie会发送至B站点
 
 > [维基百科定义 CSRF](https://www.owasp.org/index.php/Cross-Site_Request_Forgery) |
 > [百度百科 CSRF](https://baike.baidu.com/item/CSRF)
@@ -143,7 +167,11 @@ categories:
 > [浅谈CSRF攻击方式](http://www.cnblogs.com/hyddd/archive/2009/04/09/1432744.html)  
 > [参考提问下的回答](https://segmentfault.com/q/1010000000713614)
 
-- [ ] 问题是 CSRF 只是非法获取Cookie做操作么, 自己用Nginx配置两个域名的web页面试试 CSRF 
+### 解决方案
+> token
+- 打开当前页面时服务端先传递一个token给前端，前端后续的请求都需要携带该token(作请求参数或者Header)，否则拒绝请求，这样能避免img标签方式的 CSRF
+
+> Cookie 中的 SameSite属性 [Cookie详情](/Skills/Network/HTTP.md#Cookie)
 
 ************************
 

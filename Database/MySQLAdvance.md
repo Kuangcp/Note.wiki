@@ -10,7 +10,11 @@ categories:
 **目录 start**
 
 1. [MySQL进阶](#mysql进阶)
+    1. [查询](#查询)
+    1. [锁](#锁)
+        1. [Innodb](#innodb)
     1. [事务](#事务)
+        1. [幻读](#幻读)
         1. [事务隔离级别](#事务隔离级别)
         1. [事务死锁](#事务死锁)
     1. [性能调优](#性能调优)
@@ -20,7 +24,7 @@ categories:
 1. [Tips](#tips)
     1. [SQL 片段](#sql-片段)
 
-**目录 end**|_2020-08-03 01:00_|
+**目录 end**|_2020-11-18 00:14_|
 ****************************************
 # MySQL进阶
 
@@ -29,15 +33,30 @@ categories:
 > [参考: shell 下执行mysql 命令](http://www.cnblogs.com/wangkangluo1/archive/2012/04/27/2472898.html)
 
 > [参考: 轻松理解MYSQL MVCC 实现机制](https://blog.csdn.net/whoamiyang/article/details/51901888#commentBox)  
+
+## 查询
+_全字段模糊查询_
+1. `select * from target where concat(ifnull(host, ''), ifnull(username, '')) like '%localhost%' > 0 limit 0,1;`
+    - 将全字段(空的替换为空串)连接成一个字符再模糊查询, 
+2. `select * from target where host like '%localhost%' or username like '%localhost%' limit 0,1;`
+    - 这种查询虽然也能实现, 但是性能差一些
+
+- 分页查询性能优化 [MySQL分页查询的性能优化](https://www.cnblogs.com/scotth/p/7995856.html)
+    - 尽量使用索引优化扫描行数
+    - 子查询法
+    - 只读索引方法
+
 ## 锁
 ### Innodb
 > [InnoDB Locking](https://dev.mysql.com/doc/refman/8.0/en/innodb-locking.html)
 
 ## 事务
-- 查看当前会话隔离级别 select @@tx_isolation;
-- 查看系统当前隔离级别 select @@global.tx_isolation;
-- 设置当前会话隔离级别 SET TRANSACTION ISOLATION LEVEL repeatable read;
-- 设置系统当前隔离级别 set global transaction isolation level repeatable read;
+- 当前会话隔离级别
+    - 查看 select @@tx_isolation;
+    - 设置 SET TRANSACTION ISOLATION LEVEL repeatable read;
+- 当前系统隔离级别
+    - 查看 select @@global.tx_isolation;
+    - 设置 set global transaction isolation level repeatable read;
 
 [Doc 隔离级别](https://dev.mysql.com/doc/refman/8.0/en/innodb-transaction-isolation-levels.html)
 
@@ -58,7 +77,7 @@ categories:
 
 - InnoDB 默认隔离级别为 可重复读
 
-- InnoDB和Falcon存储引擎通过多版本并发控制(MVCC，Multiversion Concurrency Control)机制(快照读)解决了 可重复读的 幻读问题
+- InnoDB和Falcon存储引擎通过多版本并发控制(MVCC，Multiversion Concurrency Control)机制(快照读) **部分解决了 可重复读级别的 幻读问题**
     - 但是某种特殊场景下，幻读还是存在: 
     1. 当 事务T1, 对事务T2已提交数据A进行了修改，此时数据A 的 trx_id隐藏列就变成了T1事务id
         - 此时 事务 T1 就能查出此条数据
@@ -78,7 +97,7 @@ categories:
 ************************
 
 ## 性能调优
-> [Doc: Optimizing Queries with EXPLAIN](https://dev.mysql.com/doc/refman/5.7/en/using-explain.html)
+> [Doc: Optimizing Queries with EXPLAIN](https://dev.mysql.com/doc/refman/5.7/en/using-explain.html)`依据 explain 调优`
 
 > [MySQL下INNODB引擎的SELECT COUNT(*)性能优化及思考](http://www.piaoyi.org/database/MySQL-INNODB-SELECT-COUNT.html)
 
@@ -87,10 +106,6 @@ categories:
 > 5.6及以上版本时间类型效率 int > datetime > timestamp
 
 > limit 做分页时 记录上次分页最后一条记录的id使用上where进行过滤 提高性能, 前提id是int自增的
-
-explain 
-
-show profile
 
 ### 查看状态变量
 > [ SHOW VARIABLES](https://dev.mysql.com/doc/refman/5.7/en/show-variables.html)  
@@ -107,6 +122,7 @@ show profile
 
 # Tips
 - 将需要执行的SQL写入文件 并将结果输出到文件 `mysql -u root -h 192.168.10.201 -p123 < query.sql  > result.log`
+
 - [参考: 自增主键不连续的几种情况](https://cloud.tencent.com/developer/article/1634218)  
     - 事务回滚，插入语句报错，MySQL自增锁优化
 

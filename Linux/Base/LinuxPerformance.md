@@ -48,7 +48,7 @@ categories:
         1. [chroot](#chroot)
     1. [关机重启](#关机重启)
 
-**目录 end**|_2020-10-13 12:19_|
+**目录 end**|_2020-10-28 20:53_|
 ****************************************
 # Linux性能分析和管理
 ## 运行状况信息
@@ -234,7 +234,7 @@ categories:
 
 1. `lsof -d 3` 查看打开标准错误输出的进程 (标准错误输出是3)
 1. `lsof file/dir` 查看打开某文件或目录(不关注子文件夹)的进程 
-1. **通过进程查询打开的文件** `sudo lsof -p pid`
+1. `sudo lsof -p pid` **通过进程查询打开的文件**
 1. `sudo lsof -u username` 查看某一用户打开的文件 输出结果说明:
     - Command 进程名过长会简略显示, PID 进程标识符, USER 进程拥有者
     - FD 一般是文件描述符:
@@ -368,6 +368,8 @@ categories:
 1. 统计所有java进程内存使用 `ps aux|grep java | grep -v grep | awk '{sum+=$6};END {print sum "K " sum/1024"M "}'` 
     - `ps -a -x -o rss,comm | grep java | awk '{sum+=$1};END {print sum "K " sum/1024"M "}'`
 1. 按内存排序 列出所有进程 `ps aux | grep -v RSS | awk "{print $6 "\t" $11 }" | sort --human-numeric-sort -r | less`
+
+统计的是RSS，也就是会包含共享内存，实际上应该减去共享内存
 
 ************************
 

@@ -4,7 +4,7 @@
 [![JavaSE](https://img.shields.io/badge/JavaSE-Java基础-blue.svg)](./Java/) 
 [![目录](https://img.shields.io/badge/wiki-Note-brightgreen.svg)](https://gitee.com/gin9/Memo/wikis/pages) 
 
-> 建议将该仓库克隆下来后并将该项目作为工作空间, 在 [Visual Studio Code](https://code.visualstudio.com/) 中搜索阅读, 体验最佳
+> 建议将该仓库克隆下来后，将该项目作为工作空间, 在 [Visual Studio Code](https://code.visualstudio.com/) 中搜索阅读 **笔记中的svg 可使用 draw.io 插件进行编辑**
 
 ## 基础
 * [ 算法 ](/Skills/CS/Algorithm.md)
@@ -86,6 +86,8 @@
 - [interview](https://github.cUIom/hadyang/interview)`Java / Android 笔试、面试 知识整理`
 - [ZXBlog](https://github.com/UIZXZxin/ZXBlog)
 - [天赋好书](https://www.cntofu.com/)`爬虫爬开源笔记项目然后转换成GitBook一样的网页?`
+- [coderzh-hugo-blog ](https://github.com/coderzh/coderzh-hugo-blog)
+- [Java-Summarize](https://github.com/zaiyunduan123/Java-Summarize)
 
 ## 
 - [skill-map](https://github.com/TeamStuQ/skill-map)
